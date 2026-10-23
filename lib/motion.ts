@@ -20,6 +20,9 @@
  *    (harakat sozlamasidan qat'i nazar).
  *  - `[data-spot]` — sichqoncha bilan: kursor o'rni `--mx`/`--my` ga
  *    yoziladi (sahnadagi yorug'lik). Barmoq bilan ishlatilmaydi.
+ *  - `[data-hero-video]` — bosh qism fon videosi: faqat shu yerda (harakat
+ *    yoqilgan bo'lsa) va trafik tejash rejimi o'chiq bo'lsa ijro etiladi.
+ *    `preload="none"`, ya'ni aks holda video umuman yuklanmaydi — poster qoladi.
  *
  * Xavfsizlik: yashirish `.m-js` sinfiga bog'langan va u faqat shu skript
  * ishlaganda qo'yiladi. Kamaytirilgan harakat sozlamasida qo'yilmaydi.
@@ -100,7 +103,12 @@ function count(el){
    HTML'ni o'zgartirib, hidratsiya qayta boshlansa) elementlar almashadi —
    eski tugunlarni kuzatib qolmaslik uchun hammasi joyida qayta qidiriladi
    (egasi 22.10: dadasining kompyuterida bo'limlar bo'sh qolgan edi). */
+function heroVideo(){
+  var v=d.querySelector('[data-hero-video]');if(!v||(navigator.connection&&navigator.connection.saveData))return;
+  v.muted=true;var p=v.play();if(p&&p.catch)p.catch(function(){});
+}
 function init(){
+  heroVideo();
   var seen=typeof WeakSet==='function'?new WeakSet():null;
   function show(el){if(el.classList.contains('m-in'))return;el.classList.add('m-in');
     if(el.hasAttribute('data-count'))count(el);

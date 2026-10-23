@@ -13,9 +13,14 @@ import { Logo } from "@/components/ui/Logo";
  * aylantirilganda tekis qatorga tizilib, sahnadan oq qismga o'tadi
  * (app/home.css > .cats).
  *
- * Fon harakati: uchta sekin suzuvchi nur, katta xira logotip belgisi va
- * kursor ortidan yurgan yorug'lik (`data-spot`, lib/motion.ts). Hammasi
- * bezak — `aria-hidden`, JavaScript'siz ham sahifa to'liq.
+ * Fon harakati: Ozodbek savdo markazidagi do'konimizning haqiqiy surati
+ * asosidagi 8 soniyalik jonli video (Veo, Real-ESRGAN bilan 4K; binafshaga
+ * bo'yalgan, matn o'qilishi uchun chap tomoni to'qroq), uchta sekin suzuvchi
+ * nur, katta xira logotip belgisi va kursor ortidan yurgan yorug'lik
+ * (`data-spot`, lib/motion.ts). Video faqat harakat yoqilgan va trafik
+ * tejalmayotganda ijro etiladi (lib/motion.ts > data-hero-video), aks holda
+ * — poster surati. Hammasi bezak — `aria-hidden`, JavaScript'siz ham sahifa
+ * to'liq.
  *
  * Kirish: badge → sarlavha qatorlari (darcha ichidan) → matn → tugmalar →
  * forma → kartalar. Bir marta, sahifa ochilganda.
@@ -25,6 +30,25 @@ export function Hero() {
     <section id="hero" aria-labelledby="hero-title" className="hero">
       <div className="hero-stage on-purple" data-spot>
         <div className="hero-bg" aria-hidden="true">
+          <video
+            className="hero-video"
+            data-hero-video
+            muted
+            loop
+            playsInline
+            preload="none"
+            poster="/bosh/ozodbek-poster-1920.webp"
+            tabIndex={-1}
+          >
+            <source
+              src="/bosh/ozodbek-3840.mp4"
+              type="video/mp4"
+              media="(min-width: 2400px), (min-width: 1440px) and (min-resolution: 1.5dppx)"
+            />
+            <source src="/bosh/ozodbek-1920.mp4" type="video/mp4" media="(min-width: 768px)" />
+            <source src="/bosh/ozodbek-1280.mp4" type="video/mp4" />
+          </video>
+          <span className="hero-video-tint" />
           <span className="hero-orb hero-orb-1" />
           <span className="hero-orb hero-orb-2" />
           <span className="hero-orb hero-orb-3" />
