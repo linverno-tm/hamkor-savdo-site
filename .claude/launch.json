@@ -4,14 +4,401 @@
     {
       "name": "hamkor-savdo-site",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 3000
+    },
+    {
+      "name": "jadval-bir",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Set-Location 'D:\\Projects XS\\hamkor-crm-wt\\jadval-bir'; Copy-Item 'D:\\Projects XS\\hamkor-crm\\.env' .env -Force; $env:NODE_OPTIONS='--max-old-space-size=4096'; $env:LAN_HTTP='1'; $env:PGDATABASE='hamkor_crm_1c'; & npx.cmd next dev --webpack -H 127.0.0.1 -p 3330"
+      ],
+      "port": 3330
     },
     {
       "name": "mahalliy",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "mahalliy"],
+      "runtimeArgs": [
+        "run",
+        "mahalliy"
+      ],
       "port": 8000
+    },
+    {
+      "name": "hamkor-crm-dev",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Set-Location 'D:\\Projects XS\\hamkor-crm'; $env:LAN_HTTP='1'; $env:PGDATABASE='hamkor_crm_1c'; & npx.cmd next dev -p 3100"
+      ],
+      "port": 3100
+    },
+    {
+      "name": "crm-zaxira",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Set-Location 'D:\\Projects XS\\hamkor-crm'; $env:LAN_HTTP='1'; $env:PGDATABASE='hamkor_crm_zaxira_0310'; & npx.cmd next dev -H 127.0.0.1 -p 3200"
+      ],
+      "port": 3200
+    },
+    {
+      "name": "crm-rahbar",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Set-Location 'D:\\Projects XS\\hamkor-crm'; $env:LAN_HTTP='1'; $env:PGDATABASE='hamkor_crm_zaxira_0510'; & npx.cmd next dev -H 127.0.0.1 -p 3200"
+      ],
+      "port": 3200
+    },
+    {
+      "name": "crm-sinov-kirish",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "D:/Temp/claude/D--Projects-XS-hamkor-savdo-site/e0ab8186-8161-4405-8087-b6b537cde6d1/scratchpad/cookie-3100.mjs",
+        "D:/Temp/claude/D--Projects-XS-hamkor-savdo-site/e0ab8186-8161-4405-8087-b6b537cde6d1/scratchpad/tok-cm.txt",
+        "/hisobotlar/sozlash"
+      ],
+      "port": 3121
+    },
+    {
+      "name": "rahbar-v2",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Set-Location 'D:\\Projects XS\\hamkor-crm-wt\\rahbar-dashboard-v2'; $env:LAN_HTTP='1'; $env:PGDATABASE='hamkor_crm_zaxira_0510'; & npx.cmd next dev --webpack -H 127.0.0.1 -p 3210"
+      ],
+      "port": 3210
+    },
+    {
+      "name": "ornatish",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Set-Location \"D:\\Projects XS\\hamkor-crm-wt\\ornatish-yoriq\"; $env:LAN_HTTP=\"1\"; $env:PGDATABASE=\"hamkor_crm_zaxira_0510\"; & npx.cmd next dev --webpack -H 127.0.0.1 -p 3220"
+      ],
+      "port": 3220
+    },
+    {
+      "name": "kirish-royxat",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Set-Location 'D:\\Projects XS\\hamkor-crm-wt\\kirish-royxat'; $env:LAN_HTTP='1'; $env:PGDATABASE='hamkor_crm_zaxira_0510'; & npx.cmd next dev --webpack -H 127.0.0.1 -p 3240"
+      ],
+      "port": 3240
+    },
+    {
+      "name": "otish-kuzatuv",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "D:/Temp/claude/D--Projects-XS-hamkor-savdo-site/da0bd5c6-52f6-43de-977a-9cbe7d471dde/scratchpad/otish-kuzatuv.mjs"
+      ],
+      "port": 3300
+    },
+    {
+      "name": "kapital",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Set-Location 'D:\\Projects XS\\hamkor-crm-wt\\kapital'; $env:NODE_OPTIONS='--max-old-space-size=1536'; $env:LAN_HTTP='1'; $env:PGDATABASE='hamkor_crm_zaxira_0510'; & npx.cmd next dev --webpack -H 127.0.0.1 -p 3280"
+      ],
+      "port": 3280
+    },
+    {
+      "name": "crm-webpack",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Set-Location 'D:\\Projects XS\\hamkor-crm'; $env:NODE_OPTIONS='--max-old-space-size=1536'; $env:LAN_HTTP='1'; $env:PGDATABASE='hamkor_crm_zaxira_0510'; & npx.cmd next dev --webpack -H 127.0.0.1 -p 3201"
+      ],
+      "port": 3201
+    },
+    {
+      "name": "yana50",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Set-Location 'D:\\Projects XS\\hamkor-crm-wt\\yana50'; $env:NODE_OPTIONS='--max-old-space-size=1536'; $env:LAN_HTTP='1'; $env:PGDATABASE='hamkor_crm_zaxira_0510'; & npx.cmd next dev --webpack -H 127.0.0.1 -p 3250"
+      ],
+      "port": 3250
+    },
+    {
+      "name": "versiya",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Set-Location 'D:\\Projects XS\\hamkor-crm-wt\\versiya'; $env:NODE_OPTIONS='--max-old-space-size=1536'; $env:LAN_HTTP='1'; $env:PGDATABASE='hamkor_crm_zaxira_0510'; & npx.cmd next dev --webpack -H 127.0.0.1 -p 3270"
+      ],
+      "port": 3270
+    },
+    {
+      "name": "versiya-prod",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Set-Location 'D:\\Projects XS\\hamkor-crm-wt\\versiya'; $env:LAN_HTTP='1'; $env:PGDATABASE='hamkor_crm_zaxira_0510'; & npx.cmd next start -H 127.0.0.1 -p 3271"
+      ],
+      "port": 3271
+    },
+    {
+      "name": "faolsiz",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Set-Location 'D:\\Projects XS\\hamkor-crm-wt\\faolsiz'; $env:SESSION_IDLE_MINUTES='5'; $env:NODE_OPTIONS='--max-old-space-size=1536'; $env:LAN_HTTP='1'; $env:PGDATABASE='hamkor_crm_zaxira_0510'; & npx.cmd next dev --webpack -H 127.0.0.1 -p 3275"
+      ],
+      "port": 3275
+    },
+    {
+      "name": "kassa-esl",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Set-Location 'D:\\Projects XS\\hamkor-crm-wt\\kassa-esl'; $env:NODE_OPTIONS='--max-old-space-size=1536'; $env:LAN_HTTP='1'; $env:PGDATABASE='hamkor_crm_zaxira_0510'; & npx.cmd next dev --webpack -H 127.0.0.1 -p 3276"
+      ],
+      "port": 3276
+    },
+    {
+      "name": "yangilik",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Set-Location 'D:\\Projects XS\\hamkor-crm-wt\\yangilik'; $env:NODE_OPTIONS='--max-old-space-size=1536'; $env:LAN_HTTP='1'; $env:PGDATABASE='hamkor_crm_zaxira_0510'; & npx.cmd next dev --webpack -H 127.0.0.1 -p 3277"
+      ],
+      "port": 3277
+    },
+    {
+      "name": "yangilik-prod",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Set-Location 'D:\\Projects XS\\hamkor-crm-wt\\yangilik'; $env:LAN_HTTP='1'; $env:PGDATABASE='hamkor_crm_zaxira_0510'; & npx.cmd next start -H 127.0.0.1 -p 3278"
+      ],
+      "port": 3278
+    },
+    {
+      "name": "filiallararo",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Set-Location 'D:\\Projects XS\\hamkor-crm-wt\\filiallararo'; $env:NODE_OPTIONS='--max-old-space-size=1536'; $env:LAN_HTTP='1'; $env:PGDATABASE='hamkor_crm_zaxira_0510'; & npx.cmd next dev --webpack -H 127.0.0.1 -p 3285"
+      ],
+      "port": 3285
+    },
+    {
+      "name": "rol-ustun",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Set-Location 'D:\\Projects XS\\hamkor-crm-wt\\rol-ustun'; $env:NODE_OPTIONS='--max-old-space-size=1536'; $env:LAN_HTTP='1'; $env:PGDATABASE='hamkor_crm_zaxira_0510'; & npx.cmd next dev --webpack -H 127.0.0.1 -p 3291"
+      ],
+      "port": 3291
+    },
+    {
+      "name": "sinov-statik",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "3398",
+        "--bind",
+        "127.0.0.1",
+        "-d",
+        "D:/Temp/claude/e6eb7ca3b6dc8a73/85d4b41c-912a-46b9-b7d5-2794e569ea47/scratchpad"
+      ],
+      "port": 3398
+    },
+    {
+      "name": "claude-ofis",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "D:/Projects XS/Boshqa loyihalar/claude-ofis/server.mjs"
+      ],
+      "port": 3399
+    },
+    {
+      "name": "jonli",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Set-Location 'D:\\Projects XS\\hamkor-crm-wt\\aylanma-xabar'; $env:NODE_OPTIONS='--max-old-space-size=1536'; $env:LAN_HTTP='1'; $env:PGDATABASE='hamkor_crm_zaxira_0510'; $env:TURBOPACK_ROOT='D:/Projects XS/hamkor-crm-wt'; & npx.cmd next dev -H 127.0.0.1 -p 3293"
+      ],
+      "port": 3293
+    },
+    {
+      "name": "jurnal-scroll",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Set-Location 'D:\\Projects XS\\hamkor-crm-wt\\jurnal-scroll-hamma'; $env:NODE_OPTIONS='--max-old-space-size=3072'; $env:TURBOPACK_ROOT='D:\\Projects XS'; $env:LAN_HTTP='1'; $env:PGDATABASE='hamkor_crm_1c'; & npx.cmd next dev -H 127.0.0.1 -p 3296"
+      ],
+      "port": 3296
+    },
+    {
+      "name": "excel-jadval",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Set-Location 'D:/Projects XS/hamkor-crm-wt/forma-1c-savdo'; $env:NODE_OPTIONS='--max-old-space-size=4096'; $env:LAN_HTTP='1'; $env:PGDATABASE='hamkor_crm_1c'; & npx.cmd next dev --webpack -H 127.0.0.1 -p 3295"
+      ],
+      "port": 3295
+    },
+    {
+      "name": "excel-kirish",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "D:/Temp/claude/e6eb7ca3b6dc8a73/85d4b41c-912a-46b9-b7d5-2794e569ea47/scratchpad/kirish.mjs"
+      ],
+      "port": 3297
+    },
+    {
+      "name": "matn-toshish",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Set-Location 'D:/Projects XS/hamkor-crm-wt/matn-toshish'; $env:NODE_OPTIONS='--max-old-space-size=3072'; $env:TURBOPACK_ROOT='D:/Projects XS'; $env:LAN_HTTP='1'; $env:PGDATABASE='hamkor_crm_1c'; & npx.cmd next dev -H 127.0.0.1 -p 3298"
+      ],
+      "port": 3298
+    },
+    {
+      "name": "matn-toshish-kirish",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "D:/Temp/claude/e6eb7ca3b6dc8a73/85d4b41c-912a-46b9-b7d5-2794e569ea47/scratchpad/kirish-3299.mjs"
+      ],
+      "port": 3299
+    },
+    {
+      "name": "jurnal-tartib",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Set-Location 'D:/Projects XS/hamkor-crm-wt/jurnal-tartib'; $env:NODE_OPTIONS='--max-old-space-size=3072'; $env:LAN_HTTP='1'; $env:PGDATABASE='hamkor_crm_1c'; & npx.cmd next dev --webpack -H 127.0.0.1 -p 3294"
+      ],
+      "port": 3294
+    },
+    {
+      "name": "jurnal-tartib-kirish",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "D:/Temp/claude/e6eb7ca3b6dc8a73/85d4b41c-912a-46b9-b7d5-2794e569ea47/scratchpad/kirish-jt.mjs"
+      ],
+      "port": 3289
+    },
+    {
+      "name": "hujjat-shablon",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Set-Location 'D:/Projects XS/hamkor-crm-wt/hujjat-shablon'; $env:NODE_OPTIONS='--max-old-space-size=3072'; $env:TURBOPACK_ROOT='D:\\Projects XS'; $env:LAN_HTTP='1'; $env:PGDATABASE='hamkor_crm_1c'; & npx.cmd next dev -H 127.0.0.1 -p 3297"
+      ],
+      "port": 3297
+    },
+    {
+      "name": "hujjat-shablon-kirish",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "D:/Temp/claude/e6eb7ca3b6dc8a73/85d4b41c-912a-46b9-b7d5-2794e569ea47/scratchpad/hs/kirish-3292.mjs"
+      ],
+      "port": 3292
+    },
+    {
+      "name": "nasiya-jurnal",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Set-Location 'D:/Projects XS/hamkor-crm-wt/nasiya-jurnal'; $env:NODE_OPTIONS='--max-old-space-size=3072'; $env:TURBOPACK_ROOT='D:/Projects XS'; $env:LAN_HTTP='1'; $env:PGDATABASE='hamkor_crm_1c'; & npx.cmd next dev -H 127.0.0.1 -p 3290"
+      ],
+      "port": 3290
+    },
+    {
+      "name": "nasiya-forma",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Set-Location 'D:/Projects XS/hamkor-crm-wt/nasiya-forma'; $env:NODE_OPTIONS='--max-old-space-size=3072'; $env:LAN_HTTP='1'; $env:PGDATABASE='hamkor_crm_1c'; $env:TURBOPACK_ROOT='D:/Projects XS/hamkor-crm-wt'; & npx.cmd next dev -H 127.0.0.1 -p 3293"
+      ],
+      "port": 3293
+    },
+    {
+      "name": "tolov-jurnal",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Set-Location 'D:/Projects XS/hamkor-crm-wt/tolov-jurnal'; $env:NODE_OPTIONS='--max-old-space-size=3072'; $env:TURBOPACK_ROOT='D:/Projects XS'; $env:LAN_HTTP='1'; $env:PGDATABASE='hamkor_crm_1c'; & python D:/Dasturlar/Navbat/navbat.py --kim tolov-jurnal -- npx.cmd next dev -H 127.0.0.1 -p 3294"
+      ],
+      "port": 3294
+    },
+    {
+      "name": "integ-1511",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Set-Location 'D:/Projects XS/hamkor-crm-wt/integ-1511'; Get-Content 'D:/Projects XS/hamkor-crm/.env' | ForEach-Object { if ($_ -match '^([A-Z0-9_]+)=(.*)$') { Set-Item \"env:$($matches[1])\" $matches[2].Trim('\"') } }; $env:NODE_OPTIONS='--max-old-space-size=3072'; $env:TURBOPACK_ROOT='D:/Projects XS'; $env:LAN_HTTP='1'; $env:PGDATABASE='hamkor_crm_1c'; & python D:/Dasturlar/Navbat/navbat.py --kim integ-brauzer -- npx.cmd next dev -H 127.0.0.1 -p 3310"
+      ],
+      "port": 3310
+    },
+    {
+      "name": "integ-switch",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Set-Location 'D:/Projects XS/hamkor-crm-wt/integ-switch'; Get-Content 'D:/Projects XS/hamkor-crm/.env' | ForEach-Object { if ($_ -match '^([A-Z0-9_]+)=(.*)$') { Set-Item \"env:$($matches[1])\" $matches[2].Trim('\"') } }; $env:NODE_OPTIONS='--max-old-space-size=3072'; $env:TURBOPACK_ROOT='D:/Projects XS'; $env:LAN_HTTP='1'; & python D:/Dasturlar/Navbat/navbat.py --kim integ-switch -- npx.cmd next dev -H 127.0.0.1 -p 3310"
+      ],
+      "port": 3310
+    },
+    {
+      "name": "integ-kirish",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--env-file=D:/Projects XS/hamkor-crm/.env",
+        "D:/Temp/claude/e6eb7ca3b6dc8a73/85d4b41c-912a-46b9-b7d5-2794e569ea47/scratchpad/kirish-integ.mjs"
+      ],
+      "port": 3311
+    },
+    {
+      "name": "muammoli-farq",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Set-Location 'D:/Projects XS/hamkor-crm-wt/muammoli-farq-izoh'; Get-Content 'D:/Projects XS/hamkor-crm/.env' | ForEach-Object { if ($_ -match '^([A-Z0-9_]+)=(.*)$') { Set-Item \"env:$($matches[1])\" $matches[2].Trim('\"') } }; $env:NODE_OPTIONS='--max-old-space-size=3072'; $env:TURBOPACK_ROOT='D:/Projects XS'; $env:LAN_HTTP='1'; $env:PGDATABASE='hamkor_crm_1c'; $env:PROS_TAHLIL='0'; & python D:/Dasturlar/Navbat/navbat.py --kim muammoli-farq -- npx.cmd next dev -H 127.0.0.1 -p 3312"
+      ],
+      "port": 3312
     }
   ]
 }
