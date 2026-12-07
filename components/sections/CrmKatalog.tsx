@@ -1,24 +1,23 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { groupDigits } from "@/lib/format";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { branches } from "@/data/branches";
+import { site } from "@/data/site";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 import { Yukl } from "@/components/ui/Yukl";
 
 /**
  * Katalog — Hamkor CRM'dagi haqiqiy mahsulotlar (egasi 07.12.2026).
  *
- * Sayt statik (out/), mahsulotlar esa doim o'zgaradi: ro'yxat brauzerda
- * /api/katalog.php dan olinadi. U CRM'ga bormaydi — serverdagi keshdan
- * (public/admin/_lib/katalog-crm.php) javob beradi, shuning uchun tez.
- * Faqat do'konda hozir qoldig'i bor tovarlar: qoldiq tugasa CRM saytga xabar
- * beradi, ochiq turgan sahifa esa har 60 soniyada ro'yxatni jimgina qayta
- * oladi (sahifa ko'rinib turgan paytda) — tugagan tovar ekranda qolmaydi.
+ * Sayt statik (out/): ro'yxat brauzerda /api/katalog.php dan olinadi. U CRM'ga
+ * bormaydi — serverdagi keshdan (public/admin/_lib/katalog-crm.php; CRM'dan
+ * kuniga bir marta, tunda) javob beradi, shuning uchun tez.
  *
- * Har kartochkada asosiy savol javobi — "oyiga qancha?" (12 oylik to'lov,
- * CRM'ning o'z formulasi bilan hisoblangan). "Ariza qoldirish" pastdagi ariza
- * formasiga mahsulot nomini yozib o'tadi (data-ask, lib/motion.ts) — ariza
- * mavjud yo'l bilan CRM'ga lid bo'lib tushadi.
+ * NARX KO'RSATILMAYDI (egasi: «aniq qoldiqni va narxni bilish uchun qo'ng'iroq
+ * qilishsin»): kartochkada rasm, nom, turkum va filial. Asosiy tugma — «Narxini
+ * bilish»: pastdagi ariza formasiga mahsulot nomini yozib o'tadi (data-ask,
+ * lib/motion.ts) va ariza mavjud yo'l bilan CRM'ga lid bo'lib tushadi. Yonida —
+ * filialga qo'ng'iroq (tel:).
  *
  * Ikki ko'rinish:
  *   - to'liq (/katalog): yo'nalish tugmalari, qidiruv, "Yana ko'rsatish";
@@ -33,10 +32,9 @@ type Item = {
   name: string;
   brand: string | null;
   category: KatalogCat;
-  price: number;
-  monthly: number | null;
   image: string | null;
   places: string[];
+  branches: string[];
 };
 
 type Page = {
@@ -45,7 +43,6 @@ type Page = {
   page: number;
   pages: number;
   counts: Partial<Record<KatalogCat, number>>;
-  months: number;
   updated_at: string | null;
 };
 
@@ -57,25 +54,15 @@ const CATS: { id: KatalogCat; label: string }[] = [
 ];
 const LABEL = Object.fromEntries(CATS.map((c) => [c.id, c.label])) as Record<KatalogCat, string>;
 
-const som = (n: number) => `${groupDigits(n)} so'm`;
-
 const noSub = () => () => {};
 
-/** Ochiq sahifa ro'yxatni shuncha vaqtda bir qayta oladi. */
-const JONLI_MS = 60_000;
-
-/** Har JONLI_MS da (faqat sahifa ko'rinib turganda) `fn`. */
-function useJonli(fn: () => void) {
-  const ref = useRef(fn);
-  useEffect(() => {
-    ref.current = fn;
-  });
-  useEffect(() => {
-    const h = setInterval(() => {
-      if (document.visibilityState === "visible") ref.current();
-    }, JONLI_MS);
-    return () => clearInterval(h);
-  }, []);
+/** Qo'ng'iroq raqami: mahsulot turgan birinchi filialning o'z raqami, bo'lmasa umumiy raqam. */
+function phoneFor(codes: readonly string[]): string {
+  for (const c of codes) {
+    const b = branches.find((x) => x.id === c);
+    if (b?.phone) return b.phone;
+  }
+  return site.phone;
 }
 
 async function load(t: string, q: string, p: number, n: number, signal?: AbortSignal): Promise<Page> {
@@ -85,8 +72,8 @@ async function load(t: string, q: string, p: number, n: number, signal?: AbortSi
   return (await r.json()) as Page;
 }
 
-function KatalogCard({ p, months }: { p: Item; months: number }) {
-  const ask = `${p.name} — ${som(p.price)}${p.monthly ? `, oyiga ${som(p.monthly)}dan` : ""} (katalog #${p.id})`;
+function KatalogCard({ p }: { p: Item }) {
+  const ask = `Narxini bilmoqchiman: ${p.name}${p.places.length ? ` (${p.places.join(", ")})` : ""} — katalog #${p.id}`;
   return (
     <li className="card card-hover flex flex-col overflow-hidden">
       {p.image ? (
@@ -111,27 +98,18 @@ function KatalogCard({ p, months }: { p: Item; months: number }) {
           {p.brand ? ` · ${p.brand}` : ""}
         </span>
         <h3 className="mt-1 line-clamp-3 font-semibold leading-snug text-ink">{p.name}</h3>
-        {p.places.length ? (
-          <p className="mt-2 text-sm text-ink-3">
-            <span className="text-emerald-700">●</span> Mavjud: {p.places.join(", ")}
-          </p>
-        ) : null}
-        <div className="mt-auto pt-4">
-          {p.monthly ? (
-            <p className="leading-tight">
-              <span className="text-sm text-ink-2">oyiga</span>{" "}
-              <span className="numeral text-2xl text-purple">{groupDigits(p.monthly)}</span>{" "}
-              <span className="text-sm text-ink-2">so&apos;mdan</span>
-              <span className="block text-xs text-ink-3">{months} oyga muddatli to&apos;lov</span>
-            </p>
-          ) : null}
-          <p className={p.monthly ? "mt-2 text-sm text-ink-2" : "numeral text-2xl text-purple"}>
-            {p.monthly ? <>Narxi: {som(p.price)}</> : som(p.price)}
-          </p>
+        {p.places.length ? <p className="mt-2 text-sm text-ink-3">Filial: {p.places.join(", ")}</p> : null}
+        <div className="mt-auto flex gap-2 pt-4">
+          <a href="#ariza" data-ask={ask} className="btn btn-yellow min-w-0 flex-1 whitespace-nowrap px-3">
+            Narxini bilish
+          </a>
+          <a href={`tel:${phoneFor(p.branches)}`} className="btn btn-outline shrink-0 px-4" aria-label={`Qo'ng'iroq qilish: ${p.name}`}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />
+            </svg>
+          </a>
         </div>
-        <a href="#ariza" data-ask={ask} className="btn btn-yellow mt-4 w-full">
-          Ariza qoldirish
-        </a>
+        <p className="mt-2 text-xs leading-snug text-ink-3">Aniq narx va mavjudligini qo&apos;ng&apos;iroq qilib bilib oling</p>
       </div>
     </li>
   );
@@ -204,20 +182,6 @@ export function CrmKatalog() {
       .catch(() => setState("ok"));
   };
 
-  // Jonli: ochilgan sahifalarni (1..page) jimgina qayta olish — tugagan tovar yo'qoladi, yangisi qo'shiladi.
-  useJonli(() => {
-    if (!data || state !== "ok") return;
-    const upto = data.page;
-    Promise.all(Array.from({ length: upto }, (_, i) => load(t, q, i + 1, PER)))
-      .then((ps) => {
-        const last = ps[ps.length - 1];
-        const seen = new Set<number>();
-        setItems(ps.flatMap((p) => p.items).filter((i) => (seen.has(i.id) ? false : (seen.add(i.id), true))));
-        setData({ ...last, page: Math.min(upto, Math.max(1, last.pages)) });
-      })
-      .catch(() => {});
-  });
-
   const all = data ? CATS.reduce((a, c) => a + (data.counts[c.id] ?? 0), 0) : 0;
   const empty = state === "ok" && data !== null && data.updated_at === null;
 
@@ -264,14 +228,14 @@ export function CrmKatalog() {
           : state === "err"
             ? "Katalogni yuklab bo'lmadi. Sahifani yangilang yoki ariza qoldiring."
             : data
-              ? `${data.total} ta mahsulot${q ? ` — «${q}» bo'yicha` : ""}. Narxlar do'kondagi narx, oylik to'lov ${data.months} oyga.`
+              ? `${data.total} ta mahsulot${q ? ` — «${q}» bo'yicha` : ""}. Narx va aniq mavjudligini qo'ng'iroq qilib yoki ariza qoldirib biling.`
               : ""}
       </p>
 
       {state !== "err" && items.length > 0 ? (
         <ul className={`mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 ${state === "load" ? "opacity-60" : ""}`}>
           {items.map((p) => (
-            <KatalogCard key={p.id} p={p} months={data?.months ?? 12} />
+            <KatalogCard key={p.id} p={p} />
           ))}
         </ul>
       ) : null}
@@ -304,11 +268,6 @@ export function CrmTanlov({ cat, title, n = 8 }: { cat: KatalogCat; title: strin
       .catch(() => setData(null));
     return () => ac.abort();
   }, [cat, n]);
-  useJonli(() => {
-    load(cat, "", 1, n)
-      .then(setData)
-      .catch(() => {});
-  });
 
   if (!data || data.items.length === 0) return null;
   return (
@@ -319,11 +278,12 @@ export function CrmTanlov({ cat, title, n = 8 }: { cat: KatalogCat; title: strin
           {title}
         </h2>
         <p className="mt-3 max-w-2xl text-lg leading-relaxed text-ink-2">
-          Hozir do&apos;konlarimizda bor — narxi va {data.months} oylik to&apos;lovi bilan.
+          Do&apos;konlarimizda bor mahsulotlar. Narxini va {site.facts.installmentMonthsMax} oygacha muddatli to&apos;lov shartini
+          qo&apos;ng&apos;iroq qilib bilib oling.
         </p>
         <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {data.items.map((p) => (
-            <KatalogCard key={p.id} p={p} months={data.months} />
+            <KatalogCard key={p.id} p={p} />
           ))}
         </ul>
         <div className="mt-8">

@@ -4,21 +4,18 @@
  *
  * Shartnoma (CRM tomoni: hamkor-crm, src/app/api/webhooks/sayt-katalog, src/lib/sayt-katalog.ts):
  *   GET <katalog_url>   Authorization: Bearer <kalit>  (arizalar kaliti — crm.php, Sozlamalar)
- *   200 {"ok":true,"generated_at":"…","months":12,"items":[{id,name,brand,category,price,monthly,image,branches}]}
+ *   200 {"ok":true,"generated_at":"…","items":[{id,name,brand,category,image,branches}]}
  *   401 kalit xato
- * CRM faqat do'kon filiallarida qoldig'i bor mahsulotlarni beradi; tannarx, qoldiq soni,
- * yetkazib beruvchi va ichki izohlar u yerda umuman yo'q. Bu yerda ham har maydon qayta
- * tekshiriladi (hs_kc_clean_item) — CRM javobida ortiqcha narsa bo'lsa ham saytga o'tmaydi.
+ * CRM faqat do'kon filiallarida qoldig'i bor mahsulotlarni beradi. NARX VA OYLIK TO'LOV YO'Q
+ * (egasi: «aniq qoldiqni va narxni bilish uchun qo'ng'iroq qilishsin»); tannarx, qoldiq soni,
+ * yetkazib beruvchi va ichki izohlar ham yo'q. Bu yerda ham har maydon qayta tekshiriladi
+ * (hs_kc_clean_item) — CRM javobida ortiqcha narsa bo'lsa ham saytga o'tmaydi.
  *
  * Keshlash:
- *   - _data/katalog/katalog.json — oxirgi muvaffaqiyatli ro'yxat. To'liq ro'yxat 10 daqiqada bir
- *     olinadi (cron/vazifalar.php -> tasks.php). CRM ishlamasa yoki xato javob bersa, eski fayl
- *     o'zgarmaydi — sayt oxirgi ro'yxatni ko'rsataveradi.
- *   - Tezkor (egasi 07.12: «realtimeda crmdan ostatkaga qarab»): do'konda qoldiq tugasa yoki
- *     paydo bo'lsa, CRM /api/katalog-xabar.php ga o'zgargan tovarlar id'sini yuboradi (o'z
- *     kaliti bilan — katalog_xabar_kalit). Sayt faqat shularni CRM'dan qayta oladi (?ids=) va
- *     keshda almashtiradi — bir necha soniyada. Xabar yo'qolsa ham 10 daqiqalik to'liq
- *     sinxron farqni tuzatadi. Mijoz so'rovi CRM'ga hech qachon bormaydi.
+ *   - _data/katalog/katalog.json — oxirgi muvaffaqiyatli ro'yxat. Kuniga bir marta, tunda
+ *     (HS_KC_SOAT, 03:00 dan keyingi birinchi cron — eng kam yuk), cron/vazifalar.php -> tasks.php.
+ *     Panelda «hozir yangilash» tugmasi bor. CRM ishlamasa yoki xato javob bersa, eski fayl
+ *     o'zgarmaydi — sayt oxirgi ro'yxatni ko'rsataveradi. Mijoz so'rovi CRM'ga bormaydi.
  *   - _data/katalog/rasm/{id}.jpg — rasmlar CRM'dan bir marta olinadi va 640 px ga
  *     kichraytiriladi (CRM rasmi 2 MB gacha). Rasm id'si o'zgarmaydi (CRM: yangi rasm — yangi id),
  *     shuning uchun qayta olinmaydi. Saytga /api/katalog-rasm.php?id=N orqali beriladi.
@@ -29,8 +26,9 @@
 
 require_once __DIR__ . '/crm.php';
 
-const HS_KC_TTL = 600;           // to'liq ro'yxat — 10 daqiqada bir (tezkor o'zgarishlar — katalog-xabar.php)
-const HS_KC_STALE = 1800;        // cron ishlamay qolsa: so'rovdan keyin fonda yangilash
+const HS_KC_SOAT = 3;            // kunlik yangilash shu soatdan keyin (Toshkent vaqti, tun — CRM'da yuk kam)
+const HS_KC_TTL = 3600;          // xato bo'lsa qayta urinish oralig'i (cron har 5 daqiqada)
+const HS_KC_STALE = 36 * 3600;   // cron umuman ishlamay qolsa: so'rovdan keyin fonda yangilash
 const HS_KC_IMG_PER_RUN = 120;   // bitta yangilashda ko'pi bilan shuncha yangi rasm
 const HS_KC_IMG_MAX = 640;       // rasm eni/bo'yi, px
 const HS_KC_CATEGORIES = array('texnika', 'mebel', 'tilla', 'skuter');
@@ -130,11 +128,9 @@ function hs_kc_clean_item($it)
     $id = isset($it['id']) && is_int($it['id']) ? $it['id'] : 0;
     $name = hs_kc_text(isset($it['name']) ? $it['name'] : '', 160);
     $cat = isset($it['category']) && in_array($it['category'], HS_KC_CATEGORIES, true) ? $it['category'] : '';
-    $price = isset($it['price']) && is_int($it['price']) ? $it['price'] : 0;
-    if ($id <= 0 || $name === '' || $cat === '' || $price <= 0 || $price > 10000000000) {
+    if ($id <= 0 || $name === '' || $cat === '') {
         return null;
     }
-    $monthly = isset($it['monthly']) && is_int($it['monthly']) && $it['monthly'] > 0 && $it['monthly'] <= $price ? $it['monthly'] : null;
     $img = 0;
     if (isset($it['image']) && is_string($it['image']) && preg_match('#^/api/mijoz/v1/rasm/(\d{1,15})$#', $it['image'], $m)) {
         $img = (int) $m[1];
@@ -148,13 +144,12 @@ function hs_kc_clean_item($it)
         }
     }
     $brand = hs_kc_text(isset($it['brand']) ? $it['brand'] : '', 40);
+    // Narx, oylik va boshqa har qanday maydon — saytga o'tmaydi (faqat shu ro'yxat).
     return array(
         'id' => $id,
         'name' => $name,
         'brand' => $brand !== '' ? $brand : null,
         'category' => $cat,
-        'price' => $price,
-        'monthly' => $monthly,
         'img' => $img,
         'branches' => $branches,
     );
@@ -265,7 +260,6 @@ function hs_kc_refresh($force = false)
         $data = array(
             'updated_at' => date('Y-m-d H:i:s'),
             'generated_at' => isset($json['generated_at']) && is_string($json['generated_at']) ? substr($json['generated_at'], 0, 40) : '',
-            'months' => isset($json['months']) && is_int($json['months']) && $json['months'] > 0 && $json['months'] <= 36 ? $json['months'] : 12,
             'items' => $items,
         );
         if (!hs_kc_save($data)) {
@@ -279,7 +273,7 @@ function hs_kc_refresh($force = false)
         fclose($lock);
     }
     /* Rasmlar — qulfdan KEYIN: yuklash daqiqalab cho'zilishi mumkin, shu paytda kelgan CRM
-       tezkor xabari (hs_kc_refresh_ids) kutib qolmasin. Rasm fayli tayyor bo'lgach o'zi ko'rinadi. */
+       panel tugmasi bosilganda boshqa yangilash kutib qolmasin. Rasm fayli tayyor bo'lgach o'zi ko'rinadi. */
     $got = hs_kc_images($items, HS_KC_IMG_PER_RUN);
     // Endi ishlatilmaydigan rasmlar (mahsulot sotilib ketgan yoki rasmi almashgan) — o'chiriladi.
     $used = array();
@@ -335,84 +329,33 @@ function hs_kc_save($data)
 }
 
 /**
- * Tezkor yangilash: CRM xabar qilgan tovarlarni (?ids=) qayta olib, keshda almashtiradi.
- * Javobda yo'q id — qoldig'i tugagan (yoki saytga chiqmaydi): keshdan o'chadi.
- * Qaytaradi: [ok, xabar].
+ * Cron (tasks.php, har 5 daqiqada): kuniga bir marta — HS_KC_SOAT dan keyin, bugun hali muvaffaqiyatli
+ * yangilanmagan bo'lsa. Xato bo'lsa soatda bir qayta urinadi. Qaytaradi: bajarilgan ish matni yoki ''.
  */
-function hs_kc_refresh_ids($ids)
-{
-    $old = hs_kc_load();
-    if (!$old) {
-        return hs_kc_refresh(true);  // kesh hali yo'q — to'liq ro'yxat
-    }
-    $lock = @fopen(hs_kc_dir() . '/yangilash.lock', 'c');
-    $t0 = microtime(true);
-    while ($lock && !flock($lock, LOCK_EX | LOCK_NB)) {
-        if (microtime(true) - $t0 > 20) {
-            fclose($lock);
-            return array(false, 'band');  // to'liq yangilash ketyapti — u baribir hammasini oladi
-        }
-        usleep(200000);
-    }
-    if (!$lock) {
-        return array(false, 'qulf');
-    }
-    try {
-        $url = hs_kc_url() . (strpos(hs_kc_url(), '?') === false ? '?' : '&') . 'ids=' . implode(',', $ids);
-        list($code, $body) = hs_kc_get($url, true, 30);
-        $json = $code === 200 ? json_decode($body, true) : null;
-        if (!is_array($json) || empty($json['ok']) || !isset($json['items']) || !is_array($json['items'])) {
-            return array(false, "CRM javobi: HTTP {$code}");
-        }
-        $fresh = array();
-        foreach (hs_kc_clean_items($json['items']) as $it) {
-            $fresh[$it['id']] = $it;
-        }
-        $want = array_flip($ids);
-        $d = json_decode((string) file_get_contents(hs_kc_file()), true);  // qulf ostida — eng oxirgisi
-        $d = is_array($d) && isset($d['items']) && is_array($d['items']) ? $d : $old;
-        $items = array();
-        foreach ($d['items'] as $it) {
-            if (!isset($want[$it['id']])) {
-                $items[] = $it;
-            } elseif (isset($fresh[$it['id']])) {
-                $items[] = $fresh[$it['id']];  // o'z joyida yangilanadi
-                unset($fresh[$it['id']]);
-            }
-        }
-        foreach ($fresh as $it) {
-            $items[] = $it;  // yangi paydo bo'lganlar
-        }
-        hs_kc_images(array_values($fresh), 50);
-        $d['items'] = $items;
-        $d['updated_at'] = date('Y-m-d H:i:s');
-        if (!hs_kc_save($d)) {
-            return array(false, 'Faylga yozib bo\'lmadi');
-        }
-        return array(true, count($ids) . ' ta tovar yangilandi');
-    } finally {
-        flock($lock, LOCK_UN);
-        fclose($lock);
-    }
-}
-
-/** CRM xabari kaliti (katalog-xabar.php): Sozlamalarda yaratiladi, CRM .env dagi SAYT_KATALOG_XABAR_KALIT bilan bir xil. */
-function hs_kc_push_key()
-{
-    return trim((string) hs_setting('katalog_xabar_kalit', ''));
-}
-
-/** Cron (tasks.php, har 5 daqiqada): to'liq ro'yxat 10 daqiqada bir marta. Qaytaradi: bajarilgan ish matni yoki ''. */
-function hs_kc_task()
+function hs_kc_task($now = null)
 {
     if (hs_crm_key() === '' || !hs_kc_enabled()) {
         return '';
     }
-    if (time() - (int) hs_setting('katalog_last_try', '0') < HS_KC_TTL) {
+    $now = $now === null ? time() : $now;
+    if (!hs_kc_due($now, (int) hs_setting('katalog_last_ok', '0'), (int) hs_setting('katalog_last_try', '0'))) {
         return '';
     }
-    list($ok, $msg) = hs_kc_refresh(false);
+    list($ok, $msg) = hs_kc_refresh(true);
     return $ok ? 'katalog: ' . $msg : '';
+}
+
+/** Kunlik yangilash vaqti keldimi: soat HS_KC_SOAT dan o'tgan, bugun muvaffaqiyatli bo'lmagan, oxirgi urinishdan 1 soat o'tgan. */
+function hs_kc_due($now, $lastOk, $lastTry)
+{
+    $today = date('Y-m-d', $now);
+    if ((int) date('G', $now) < HS_KC_SOAT) {
+        return false;
+    }
+    if ($lastOk > 0 && date('Y-m-d', $lastOk) === $today && (int) date('G', $lastOk) >= HS_KC_SOAT) {
+        return false;
+    }
+    return $now - $lastTry >= HS_KC_TTL;
 }
 
 // ---------------- Saytga berish ----------------
@@ -491,21 +434,20 @@ function hs_kc_public_item($it)
         'name' => $it['name'],
         'brand' => $it['brand'],
         'category' => $it['category'],
-        'price' => $it['price'],
-        'monthly' => $it['monthly'],
         'image' => $it['img'] > 0 && is_file(hs_kc_img_file($it['img'])) ? '/api/katalog-rasm.php?id=' . $it['img'] : null,
         'places' => $places,
+        'branches' => $it['branches'],
     );
 }
 
 /**
  * Sahifa uchun tanlov. $t — yo'nalish ('' — hammasi), $q — qidiruv, $page (1 dan), $per.
- * Qaytaradi: massiv (items, total, page, pages, counts, months, updated_at).
+ * Qaytaradi: massiv (items, total, page, pages, counts, updated_at). Narx yo'q.
  */
 function hs_kc_query($t, $q, $page, $per)
 {
     $d = hs_kc_enabled() ? hs_kc_load() : null;
-    $empty = array('items' => array(), 'total' => 0, 'page' => 1, 'pages' => 0, 'counts' => (object) array(), 'months' => 12, 'updated_at' => null);
+    $empty = array('items' => array(), 'total' => 0, 'page' => 1, 'pages' => 0, 'counts' => (object) array(), 'updated_at' => null);
     if (!$d) {
         return $empty;
     }
@@ -558,5 +500,5 @@ function hs_kc_query($t, $q, $page, $per)
         $out[] = hs_kc_public_item($it);
     }
     return array('items' => $out, 'total' => $total, 'page' => $page, 'pages' => $pages, 'counts' => $counts,
-        'months' => (int) $d['months'], 'updated_at' => $d['updated_at']);
+        'updated_at' => $d['updated_at']);
 }

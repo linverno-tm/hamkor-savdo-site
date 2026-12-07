@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { absolute } from "@/lib/seo";
+import { site } from "@/data/site";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ActionBar } from "@/components/layout/ActionBar";
@@ -10,7 +11,7 @@ import { CrmKatalog } from "@/components/sections/CrmKatalog";
 
 export const metadata: Metadata = {
   title: "Katalog — HAMKOR SAVDO",
-  description: "HAMKOR SAVDO mahsulotlari: texnika, mebel, tilla va skuterlar — narxlari va oyiga qanchadan muddatli to'lov.",
+  description: "HAMKOR SAVDO mahsulotlari: texnika, mebel, tilla va skuterlar — 12 oygacha muddatli to'lov. Narxini qo'ng'iroq qilib bilib oling.",
   alternates: { canonical: absolute("/katalog") },
   // Mahsulotlar CRM'dan (CrmKatalog, /api/katalog.php) — sahifa endi bo'sh emas.
   robots: { index: true, follow: true },
@@ -35,7 +36,7 @@ export default function CatalogPage() {
           <h1 className="display mt-3 break-words text-3xl leading-[1.05] min-[400px]:text-4xl sm:text-5xl">Mahsulotlar</h1>
 
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink-2">
-            Do&apos;konlarimizda hozir bor mahsulotlar — narxi va oyiga qanchadan to&apos;lanishi bilan. Tugagan mahsulot ro&apos;yxatdan o&apos;zi chiqadi.
+            Do&apos;konlarimizda bor mahsulotlar. Aniq narx va mavjudligini qo&apos;ng&apos;iroq qilib bilib oling — {site.facts.installmentMonthsMax} oygacha muddatli to&apos;lov, pasport va plastik karta bilan.
           </p>
           <CrmKatalog />
           <noscript>
