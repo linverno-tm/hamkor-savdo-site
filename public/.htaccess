@@ -59,6 +59,9 @@
 
 <IfModule mod_setenvif.c>
   SetEnvIf X-Forwarded-Proto "^https$" HS_HTTPS=1
+  # CGI/FastCGI PHP Authorization sarlavhasini o'chirib yuboradi — CRM katalog xabari
+  # (api/katalog-xabar.php, Bearer kalit) uchun PHP'ga uzatiladi.
+  SetEnvIf Authorization "(.+)" HTTP_AUTHORIZATION=$1
 </IfModule>
 
 # --- Siqish. Sekin internetda eng sezilarli tejash shu yerda. ---

@@ -5,6 +5,7 @@ require_once __DIR__ . '/_lib/metrika.php';
 require_once __DIR__ . '/_lib/leads.php';
 require_once __DIR__ . '/_lib/report.php';
 require_once __DIR__ . '/_lib/crm.php';
+require_once __DIR__ . '/_lib/katalog-crm.php';
 
 $user = hs_require_login(true);
 
@@ -108,6 +109,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $n = hs_crm_retry(50);
         hs_flash($n > 0 ? "{$n} ta ariza CRM'ga yuborildi." : "Yuborilmadi — pastdagi xato sababini ko'ring.", $n > 0 ? 'ok' : 'err');
         hs_redirect('/admin/sozlamalar.php#crm');
+    } elseif ($action === 'katalog') {
+        // Katalog (CRM'dan): saytda ko'rsatish va hozir yangilash (_lib/katalog-crm.php).
+        hs_set_setting('katalog_enabled', hs_post('katalog_enabled') === '1' ? '1' : '0');
+        hs_audit($user['login'], 'Katalog sozlamasi', hs_kc_enabled() ? "saytda ko'rinadi" : 'saytda yashirin');
+        if (hs_post('katalog_kalit') === '1') {
+            /* CRM xabari kaliti: bir marta ko'rsatiladi — CRM serverining .env fayliga
+               SAYT_KATALOG_XABAR_KALIT=... qilib yoziladi. Jurnalga kalitning o'zi yozilmaydi. */
+            $k = 'hkx_' . rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
+            hs_set_setting('katalog_xabar_kalit', $k);
+            hs_audit($user['login'], 'Katalog xabari kaliti yangilandi', '');
+            hs_flash("Yangi kalit (faqat hozir ko'rinadi, CRM .env ga SAYT_KATALOG_XABAR_KALIT qilib yozing): {$k}");
+        } elseif (hs_post('katalog_yangila') === '1') {
+            list($ok, $msg) = hs_kc_refresh(true);
+            hs_flash($msg, $ok ? 'ok' : 'err');
+        } else {
+            hs_flash('Katalog sozlamasi saqlandi.');
+        }
+        hs_redirect('/admin/sozlamalar.php#katalog');
     } elseif ($action === 'sinov') {
         $ok = hs_telegram_send("🧪 Sinov hisoboti\n\n" . hs_build_daily_report(date('Y-m-d')));
         hs_flash($ok ? "Sinov hisoboti Telegram'ga yuborildi." : "Yuborilmadi — bot tokeni va chat_id ni tekshiring.", $ok ? 'ok' : 'err');
@@ -208,6 +227,25 @@ if ((int) $cs['kutilmoqda'] > 0 && $crmKeySet) {
     echo '<form class="card" method="post" action="/admin/sozlamalar.php">' . hs_csrf_field() . '<input type="hidden" name="amal" value="crm_qayta">';
     echo '<h2>Yuborilmagan arizalar</h2><p class="muted">CRM ishlamay qolgan paytdagi arizalar har 5 daqiqada o\'zi qayta yuboriladi. Hozir yuborish uchun:</p><button class="btn outline" type="submit">Hozir qayta yuborish</button></form>';
 }
+
+/* ---------------- Katalog (CRM'dan) ---------------- */
+$kd = hs_kc_load();
+$kErr = (string) hs_setting('katalog_error', '');
+$kOk = (int) hs_setting('katalog_last_ok', '0');
+echo '<form id="katalog" class="card" method="post" action="/admin/sozlamalar.php">' . hs_csrf_field() . '<input type="hidden" name="amal" value="katalog">';
+echo "<h2>Katalog — CRM'dagi mahsulotlar</h2>";
+echo "<p class=\"muted\">Katalog sahifasi va yo'nalish sahifalari (texnika, mebel, tilla, skuter) mahsulotlarni CRM'dan oladi: faqat do'konlarda hozir qoldig'i bor mahsulotlar, narxi va 12 oylik to'lovi bilan. Qoldiq tugasa yoki paydo bo'lsa CRM o'zi xabar beradi va katalog bir necha soniyada yangilanadi; to'liq ro'yxat 10 daqiqada bir olinadi (yuqoridagi CRM kaliti bilan). CRM ishlamay qolsa, saytda oxirgi ro'yxat qoladi.</p>";
+echo '<label class="inline"><input type="checkbox" name="katalog_enabled" value="1"' . (hs_kc_enabled() ? ' checked' : '') . "> Katalog saytda ko'rinsin</label>";
+echo '<p class="muted">CRM xabari kaliti: ' . (hs_kc_push_key() !== '' ? "qo'yilgan ✓" : "<b>hali yo'q</b> — tezkor yangilanish ishlamaydi, faqat 10 daqiqalik") . '</p>';
+echo '<p class="muted">Hozir: <b>' . ($kd ? count($kd['items']) : 0) . '</b> ta mahsulot';
+if ($kOk > 0) {
+    echo ', oxirgi yangilanish — ' . h(date('d.m.Y H:i', $kOk));
+}
+if ($kErr !== '') {
+    echo '<br>Oxirgi xato: ' . h($kErr);
+}
+echo '</p>';
+echo '<div class="row"><button class="btn" type="submit">Saqlash</button> <button class="btn outline" type="submit" name="katalog_yangila" value="1">Saqlash va hozir yangilash</button> <button class="btn outline" type="submit" name="katalog_kalit" value="1">CRM xabari uchun yangi kalit</button></div></form>';
 
 echo '<form class="card" method="post" action="/admin/sozlamalar.php">' . hs_csrf_field() . '<input type="hidden" name="amal" value="sinov">';
 echo '<h2>Sinab ko\'rish</h2><p class="muted">Bugungi hisobotni hozir Telegram\'ga yuboradi.</p><button class="btn outline" type="submit">Sinov hisobotini yuborish</button></form>';

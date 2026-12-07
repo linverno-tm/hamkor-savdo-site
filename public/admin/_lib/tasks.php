@@ -17,6 +17,7 @@ require_once __DIR__ . '/leads.php';
 require_once __DIR__ . '/mijozbot.php';
 require_once __DIR__ . '/kuzatuv.php';
 require_once __DIR__ . '/crm.php';
+require_once __DIR__ . '/katalog-crm.php';
 
 function hs_task_setting($key)
 {
@@ -67,6 +68,11 @@ function hs_tasks_run($fromCron = false)
         $crm = hs_crm_retry();
         if ($crm) {
             $done[] = "{$crm} ta ariza CRM'ga";
+        }
+        // Sayt katalogi: CRM'dan soatiga bir marta (_lib/katalog-crm.php).
+        $kat = hs_kc_task();
+        if ($kat !== '') {
+            $done[] = $kat;
         }
         // Raqobatchilar: yangi e'lonlarni yig'ish, tahlil va xulosa (alohida bot).
         $rq = hs_rq_tasks();
