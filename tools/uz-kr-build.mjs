@@ -198,6 +198,9 @@ function walkFiles(dir) {
     if (name === "uz-kr") continue; // o'zining chiqishini qayta o'qimasin
     // Ruscha sahifalar (out/ru/) — o'zbekcha emas, kirillga "o'girilmaydi".
     if (dir === OUT_DIR && name === "ru") continue;
+    // Mahsulot sahifasi shabloni (app/mahsulot/shablon) — HSX…XSH belgilari o'girilsa, api/mahsulot.php
+    // ularni topa olmaydi. Mahsulot sahifalari faqat lotinda.
+    if (dir === OUT_DIR && name === "mahsulot") continue;
     // Google Search Console tasdiqlash fayli — sahifa emas, bir qator matn.
     // Unga tegilmasin: bir harf o'zgarsa, sayt egaligi tasdiqlanmay qoladi.
     // Yandex Webmaster fayli (yandex_...html) ham xuddi shunday.

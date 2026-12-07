@@ -2,7 +2,8 @@
 /**
  * Sayt katalogi — sahifa uchun ro'yxat (app/katalog, yo'nalish sahifalari).
  *
- *   GET /api/katalog.php?t=texnika&q=muzlatgich&p=1&n=24
+ *   GET /api/katalog.php?t=texnika&q=muzlatgich&p=1&n=24[&f=asaka][&k=Uzuk][&g=2-4]
+ *   f — shahar (filial filtri), k — tilla turi, g — tilla vazni oralig'i (katalog-crm.php > hs_kc_query)
  *   200 {"items":[{id,name,brand,category,image,places,branches}], "total", "page", "pages", "counts", "updated_at"}
  *
  * Ma'lumot — serverdagi keshdan (admin/_lib/katalog-crm.php: CRM'dan kuniga bir marta, tunda).
@@ -26,7 +27,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 $arg = function ($k, $def = '') {
     return isset($_GET[$k]) && is_string($_GET[$k]) ? $_GET[$k] : $def;
 };
-$r = hs_kc_query($arg('t'), $arg('q'), (int) $arg('p', '1'), (int) $arg('n', '24'));
+$r = hs_kc_query($arg('t'), $arg('q'), (int) $arg('p', '1'), (int) $arg('n', '24'),
+    array('f' => $arg('f'), 'k' => $arg('k'), 'g' => $arg('g')));
 // Ro'yxat kuniga bir marta o'zgaradi — brauzer va Cloudflare 10 daqiqa keshlaydi.
 header('Cache-Control: public, max-age=600');
 echo json_encode($r, JSON_UNESCAPED_UNICODE);

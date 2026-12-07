@@ -28,5 +28,15 @@ export const mainNav: NavItem[] = [
   { href: "/aloqa", label: "Aloqa" },
 ];
 
+/** Footer'dagi qo'shimcha sahifalar (07.12.2026): to'y, xizmatlar, yetkazish. */
+export const extraNav: NavItem[] = [
+  { href: "/katalog", label: "Hamma mahsulotlar" },
+  { href: "/toy", label: "To'yga: uzuk, kelin seti, sep" },
+  { href: "/uzuk-olchami", label: "Uzuk o'lchami" },
+  { href: "/xizmatlar", label: "Yetkazish va o'rnatish" },
+  { href: "/yetkazish", label: "Tumanlarga yetkazish" },
+  { href: "/trade-in", label: "Eskisini topshirish" },
+];
+
 /** Tekis ro'yxat — footer va boshqa joylar uchun. */
 export const navigation: NavItem[] = [...catalogNav, ...mainNav];

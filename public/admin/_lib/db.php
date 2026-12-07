@@ -376,6 +376,14 @@ function hs_db_migrate(PDO $pdo)
             "ALTER TABLE leads ADD COLUMN crm_error TEXT NOT NULL DEFAULT ''",
             "ALTER TABLE leads ADD COLUMN crm_tries INTEGER NOT NULL DEFAULT 0",
         ),
+        /* Katalogdagi tovar bo'yicha ariza turi (07.12.2026): oylik — «Oylik to'lovni bilish»,
+           band — «Do'konda ko'rish uchun band qilish», trade-in — eskisini topshirish, narx — eski
+           «Narxini bilish». tovar_id — katalogdagi id (CRM product.id), muddat — oy (0 — tanlanmagan). */
+        14 => array(
+            "ALTER TABLE leads ADD COLUMN turi TEXT NOT NULL DEFAULT ''",
+            "ALTER TABLE leads ADD COLUMN tovar_id INTEGER NOT NULL DEFAULT 0",
+            "ALTER TABLE leads ADD COLUMN muddat INTEGER NOT NULL DEFAULT 0",
+        ),
     );
     foreach ($steps as $v => $sqls) {
         if ($version >= $v) {

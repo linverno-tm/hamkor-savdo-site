@@ -11,6 +11,7 @@ import { RuHeader, RuFooter } from "@/components/layout/RuChrome";
 import { LeadForm } from "@/components/sections/LeadForm";
 import { Vitrina3D } from "@/components/sections/Vitrina3D";
 import { CrmTanlov } from "@/components/sections/CrmKatalog";
+import { MuddatliKimga } from "@/components/sections/MuddatliKimga";
 import { UyTopHero } from "@/components/uy/UyTopHero";
 import { UyFiliallar } from "@/components/uy/UyFiliallar";
 import { UyUylar } from "@/components/uy/UyUylar";
@@ -188,6 +189,8 @@ export function TopicPage({ topic, lang }: { topic: Topic; lang: Lang }) {
             ))}
           </ul>
         </section>
+
+        {topic.id === "muddatli-tolov" && lang === "uz" ? <MuddatliKimga /> : null}
 
         {/* ---- katalogdan: shu yo'nalishning hozir do'konda bor mahsulotlari (CRM; bo'lmasa chiqmaydi) ---- */}
         {lang === "uz" && (topic.id === "texnika" || topic.id === "mebel" || topic.id === "tilla" || topic.id === "skuter") ? (

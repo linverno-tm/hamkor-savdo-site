@@ -72,6 +72,21 @@ if (preg_match('#^(.*/)__next\.(.+)\.__PAGE__\.txt$#', $uri, $m)) {
     }
 }
 
+// --- public/.htaccess: mahsulot sahifalari (api/mahsulot.php) va ularning xaritasi ---
+if (preg_match('#^/mahsulot/shablon(/|$)#', $uri)) {
+    $uri = '/404-yoq';
+} elseif (preg_match('#^/mahsulot/(\d{1,15})/$#', $uri, $m)) {
+    $_GET['id'] = $m[1];
+    require $root . '/api/mahsulot.php';
+    return true;
+} elseif (preg_match('#^/mahsulot/(\d{1,15})$#', $uri, $m)) {
+    header('Location: /mahsulot/' . $m[1] . '/', true, 301);
+    return true;
+} elseif ($uri === '/sitemap-mahsulot.xml') {
+    require $root . '/api/mahsulot-sitemap.php';
+    return true;
+}
+
 $path = $root . $uri;
 
 if ($uri !== '/' && is_file($path)) {

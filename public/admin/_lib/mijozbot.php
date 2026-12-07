@@ -1254,6 +1254,23 @@ function hs_mb_handle_private($msg)
 {
     $chatId = (string) $msg['chat']['id'];
     $text = isset($msg['text']) ? trim((string) $msg['text']) : '';
+    // Saytdagi Â«Telegram'da so'rashÂ» (api/tg.php -> t.me/bot?start=tN): katalogdagi tovar bilan.
+    if (preg_match('/^\/start\s+t(\d{1,15})$/', $text, $m)) {
+        $tovar = hs_mb_katalog_tovar((int) $m[1]);
+        hs_cache_set('mb:pending_t:' . $chatId, (int) $m[1], 3600);
+        hs_cache_set('mb:user:' . $chatId, 1, 30 * 86400);
+        hs_tg_api('sendMessage', array(
+            'chat_id' => $chatId,
+            'text' => "Assalomu alaykum! Tovar kodi: " . (int) $m[1]
+                . ($tovar ? "\n🛒 " . $tovar['name'] : '')
+                . "\n\nNarxi, oylik to'lovi va qaysi filialda borligini operator aytadi. Pastdagi tugmani bosib telefon raqamingizni yuboring.",
+            'reply_markup' => json_encode(array('keyboard' => array(array(array('text' => '📱 Raqamni yuborish', 'request_contact' => true))), 'resize_keyboard' => true, 'one_time_keyboard' => true), JSON_UNESCAPED_UNICODE),
+        ));
+        return true;
+    }
+    if (isset($msg['contact']) && hs_cache_get('mb:pending_t:' . $chatId) && !hs_cache_get('mb:pending:' . $chatId)) {
+        return hs_mb_tovar_contact($msg, $chatId, (int) hs_cache_get('mb:pending_t:' . $chatId));
+    }
     if (preg_match('/^\/start\s+q(\d+)$/', $text, $m)) {
         $q = hs_mb_get_question((int) $m[1]);
         if (!$q) {
@@ -1312,6 +1329,48 @@ function hs_mb_handle_private($msg)
     }
     hs_db()->prepare('DELETE FROM cache WHERE key = ?')->execute(array('mb:pending:' . $chatId));
     hs_tg_deliver_lead($leadId, 'Telegram guruhidan');
+    hs_tg_api('sendMessage', array('chat_id' => $chatId, 'text' => "✅ Rahmat! Raqamingiz qabul qilindi — operator tez orada qo'ng'iroq qiladi.",
+        'reply_markup' => json_encode(array('remove_keyboard' => true))));
+    return true;
+}
+
+/** Katalog keshidagi tovar (admin/_lib/katalog-crm.php) yoki null. */
+function hs_mb_katalog_tovar($id)
+{
+    if (!function_exists('hs_kc_load')) {
+        require_once __DIR__ . '/katalog-crm.php';
+    }
+    $d = hs_kc_load();
+    foreach ($d ? $d['items'] : array() as $it) {
+        if ((int) $it['id'] === (int) $id) {
+            return $it;
+        }
+    }
+    return null;
+}
+
+/** Â«Telegram'da so'rashÂ» dan keyin yuborilgan raqam -> ariza (turi Â«narxÂ», tovar_id bilan). */
+function hs_mb_tovar_contact($msg, $chatId, $tovarId)
+{
+    $c = $msg['contact'];
+    if (!isset($c['user_id']) || (string) $c['user_id'] !== $chatId) {
+        return true; // birovning kontakti — ariza qilinmaydi
+    }
+    $phone = preg_replace('/[^\d+]/', '', (string) $c['phone_number']);
+    if ($phone !== '' && $phone[0] !== '+') {
+        $phone = '+' . $phone;
+    }
+    $name = trim((isset($c['first_name']) ? $c['first_name'] : '') . ' ' . (isset($c['last_name']) ? $c['last_name'] : ''));
+    $tovar = hs_mb_katalog_tovar($tovarId);
+    $un = isset($msg['from']['username']) && $msg['from']['username'] !== '' ? '@' . $msg['from']['username'] : '';
+    $note = "Narxini bilmoqchi (Telegram orqali)\nTovar: " . ($tovar ? $tovar['name'] : 'katalogda topilmadi') . " (katalog #{$tovarId})"
+        . ($un !== '' ? "\nTelegram: " . $un : '');
+    hs_db()->prepare('INSERT INTO leads(created_at, name, phone, branch, note, special, page, source, source_detail, ym_client, turi, tovar_id, muddat) VALUES(?, ?, ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, 0)')
+        ->execute(array(hs_now(), $name !== '' ? $name : 'Telegram mijozi', $phone, '', $note, '/mahsulot/' . $tovarId . '/', 'telegram', 'medium=bot;content=tovar-' . $tovarId, '', 'narx', $tovarId));
+    $leadId = (int) hs_db()->lastInsertId();
+    hs_db()->prepare('DELETE FROM cache WHERE key = ?')->execute(array('mb:pending_t:' . $chatId));
+    hs_tg_deliver_lead($leadId, 'Telegram bot orqali');
+    // CRM'ga — 5 daqiqalik vazifa yuboradi (crm.php > hs_crm_retry), webhook kutib qolmasin.
     hs_tg_api('sendMessage', array('chat_id' => $chatId, 'text' => "✅ Rahmat! Raqamingiz qabul qilindi — operator tez orada qo'ng'iroq qiladi.",
         'reply_markup' => json_encode(array('remove_keyboard' => true))));
     return true;

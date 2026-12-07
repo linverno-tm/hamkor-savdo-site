@@ -200,6 +200,51 @@ $source = substr(strtolower(preg_replace('/[^a-z0-9._\-]/i', '', hs_field('src')
 $sourceDetail = hs_cut(preg_replace('/[\x00-\x1F\x7F]/u', '', hs_field('src_info')), 300);
 $ymClient = substr(preg_replace('/\D/', '', hs_field('ym_cid')), 0, 30);
 
+/* Katalogdagi tovar bo'yicha ariza (07.12.2026). turi: oylik | band | trade-in | narx.
+   Tovar nomi brauzerdan emas, serverdagi katalog keshidan olinadi (id bo'yicha) — mijoz
+   yuborgan matn faqat zaxira. Muddat — oy, 1..36. Hammasi izohning boshiga ham yoziladi:
+   CRM yangi maydonlarni hali o'qimaydi, operator esa baribir ko'radi. */
+$TURLAR = array(
+    'oylik' => "Oylik to'lovni bilmoqchi",
+    'band' => "Do'konda ko'rish uchun band qilish",
+    'trade-in' => "Trade-in: eskisini topshirib, yangisini olmoqchi",
+    'narx' => "Narxini bilmoqchi",
+);
+$turi = hs_field('turi');
+$turi = isset($TURLAR[$turi]) ? $turi : '';
+$tovarId = (int) preg_replace('/\D/', '', substr(hs_field('tovar_id'), 0, 15));
+$muddat = (int) preg_replace('/\D/', '', substr(hs_field('muddat'), 0, 3));
+$muddat = $muddat >= 1 && $muddat <= 36 ? $muddat : 0;
+$tovarNomi = hs_cut(hs_clean(hs_field('tovar')), 160);
+if ($tovarId > 0 && is_file(__DIR__ . '/../admin/_lib/bootstrap.php')) {
+    try {
+        require_once __DIR__ . '/../admin/_lib/bootstrap.php';
+        require_once __DIR__ . '/../admin/_lib/katalog-crm.php';
+        $kat = hs_kc_load();
+        $topildi = false;
+        foreach ($kat ? $kat['items'] : array() as $it) {
+            if ((int) $it['id'] === $tovarId) {
+                $tovarNomi = $it['name'];
+                $topildi = true;
+                break;
+            }
+        }
+        if (!$topildi && $tovarNomi === '') {
+            $tovarNomi = 'katalogda topilmadi';
+        }
+    } catch (Throwable $e) {
+        error_log('HAMKOR SAVDO: ariza: katalog o\'qilmadi: ' . $e->getMessage());
+    }
+}
+if ($turi !== '' || $tovarId > 0) {
+    $bosh = array();
+    $bosh[] = ($turi !== '' ? $TURLAR[$turi] : 'Tovar') . ($muddat > 0 ? " — {$muddat} oyga" : '');
+    if ($tovarId > 0 || $tovarNomi !== '') {
+        $bosh[] = 'Tovar: ' . ($tovarNomi !== '' ? $tovarNomi : '—') . ($tovarId > 0 ? " (katalog #{$tovarId})" : '');
+    }
+    $note = hs_cut(implode("\n", $bosh) . ($note !== '' ? "\n" . $note : ''), $MAX_NOTE + 300);
+}
+
 if (hs_len($name) < 2) {
     hs_fail(422, "Ismingiz kiritilmagan. Iltimos, formani qayta to'ldiring.");
 }
@@ -252,8 +297,8 @@ $adminBoot = __DIR__ . '/../admin/_lib/bootstrap.php';
 if (is_file($adminBoot)) {
     try {
         require_once $adminBoot;
-        $ins = hs_db()->prepare('INSERT INTO leads(created_at, name, phone, branch, note, special, page, source, source_detail, ym_client) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
-        $ins->execute(array(date('Y-m-d H:i:s'), $name, $tel, $known ? $branch : '', $note, $special ? 1 : 0, $page, $source, $sourceDetail, $ymClient));
+        $ins = hs_db()->prepare('INSERT INTO leads(created_at, name, phone, branch, note, special, page, source, source_detail, ym_client, turi, tovar_id, muddat) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+        $ins->execute(array(date('Y-m-d H:i:s'), $name, $tel, $known ? $branch : '', $note, $special ? 1 : 0, $page, $source, $sourceDetail, $ymClient, $turi, $tovarId, $muddat));
         $leadId = (int) hs_db()->lastInsertId();
     } catch (Throwable $e) {
         error_log('HAMKOR SAVDO: ariza bazaga yozilmadi: ' . $e->getMessage());

@@ -4,7 +4,11 @@
  *
  * Shartnoma (CRM tomoni: hamkor-crm, src/app/api/webhooks/sayt-ariza):
  *   POST <crm_url>   Authorization: Bearer <kalit>   JSON:
- *   { site_id, name, phone, branch, note, special, page, source, source_detail, created_at }
+ *   { site_id, name, phone, branch, note, special, page, source, source_detail, created_at,
+ *     turi, tovar_id, muddat }
+ *   turi/tovar_id/muddat — 07.12.2026 dan (katalogdagi tovar bo'yicha ariza). CRM ularni hozircha
+ *   e'tiborsiz qoldiradi (parseSiteLead noma'lum maydonni tashlaydi) — shuning uchun lead.php ularni
+ *   izohga ham yozadi: operator baribir ko'radi.
  *   200 {"ok":true,"lead_id":N,"duplicate":bool} | 401 kalit | 422 telefon
  *
  * Filial bo'yicha taqsimlashni CRM o'zi qiladi: `branch` — saytdagi filial
@@ -100,6 +104,9 @@ function hs_crm_payload($lead)
         'source' => (string) $lead['source'],
         'source_detail' => (string) $lead['source_detail'],
         'created_at' => (string) $lead['created_at'],
+        'turi' => isset($lead['turi']) ? (string) $lead['turi'] : '',
+        'tovar_id' => isset($lead['tovar_id']) ? (int) $lead['tovar_id'] : 0,
+        'muddat' => isset($lead['muddat']) ? (int) $lead['muddat'] : 0,
     );
 }
 

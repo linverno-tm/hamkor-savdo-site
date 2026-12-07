@@ -1467,3 +1467,205 @@ footer a:not(.btn) {
     transition: none;
   }
 }
+
+/* ---- Tovar bo'yicha ariza oynasi va kartochka belgilari (TovarSorov.tsx, CrmKatalog.tsx; 07.12.2026) ---- */
+.sorov {
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--ground);
+  color: var(--ink);
+  box-shadow: 0 30px 80px -20px rgb(26 17 48 / 0.45);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.sorov::backdrop {
+  background: rgb(26 17 48 / 0.55);
+}
+.sorov[open] {
+  animation: sorov-in var(--dur-2) var(--ease);
+}
+@keyframes sorov-in {
+  from { opacity: 0; transform: translateY(12px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sorov[open] { animation: none; }
+}
+.sorov-card {
+  position: relative;
+  padding: 28px 22px 24px;
+}
+@media (min-width: 640px) {
+  .sorov-card { padding: 34px 34px 28px; }
+}
+.sorov-x {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  color: var(--ink-2);
+}
+.sorov-x:hover { background: var(--ground-2); color: var(--ink); }
+.sorov-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 2px solid var(--purple-100);
+  border-radius: 999px;
+  font-weight: 700;
+  color: var(--purple);
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.sorov-chip.is-on {
+  border-color: var(--purple);
+  background: var(--purple);
+  color: #fff;
+}
+.sorov-chip:has(input:focus-visible) {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
+}
+/* Kartochkadagi summasiz muddatli to'lov qatori (Kaspi'dagi «0·0·24» kabi, lekin summasiz). */
+.tv-muddat {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--purple-50);
+  color: var(--purple);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.tv-belgi {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.tv-belgi::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #2f9e5b;
+}
+[data-theme="dark"] .sorov { box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.7); }
+[data-theme="dark"] .tv-muddat { background: rgb(122 79 176 / 0.22); color: #d9c8f0; }
+
+/* ---- Xizmatlar, muddatlar, jadvallar, mahsulot sahifasi (07.12.2026) ---- */
+.tv-xizmatlar {
+  display: grid;
+  gap: 10px;
+}
+@media (min-width: 640px) {
+  .tv-xizmatlar { grid-template-columns: 1fr 1fr; }
+}
+.tv-xizmatlar li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--ground);
+}
+.tv-xizmat-nom { font-weight: 700; color: var(--ink); font-size: 1rem; }
+.tv-xizmat-tag {
+  align-self: start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--purple-50);
+  color: var(--purple);
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.tv-xizmat-matn { grid-column: 1 / -1; color: var(--ink-2); font-size: 0.9375rem; line-height: 1.45; }
+[data-theme="dark"] .tv-xizmat-tag { color: #d9c8f0; }
+
+.tv-muddatlar,
+.tv-xos,
+.tv-shartlar {
+  display: grid;
+  border-top: 1px solid var(--line);
+}
+.tv-muddatlar > div,
+.tv-xos > div,
+.tv-shartlar > div {
+  display: grid;
+  gap: 2px 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+@media (min-width: 640px) {
+  .tv-muddatlar > div,
+  .tv-xos > div { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .tv-shartlar > div { grid-template-columns: 14rem minmax(0, 1fr); }
+}
+.tv-muddatlar > div.hidden,
+.tv-xos > div.hidden { display: none; }
+.tv-muddatlar dt,
+.tv-xos dt { color: var(--ink-3); font-size: 0.9375rem; }
+.tv-muddatlar dd,
+.tv-xos dd { color: var(--ink); font-weight: 600; font-size: 1rem; }
+.tv-shartlar dt { font-weight: 700; color: var(--ink); font-size: 1.0625rem; }
+.tv-shartlar dd { color: var(--ink-2); font-size: 1.0625rem; line-height: 1.55; }
+
+.tv-jadval {
+  width: 100%;
+  max-width: 34rem;
+  border-collapse: collapse;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.tv-jadval th,
+.tv-jadval td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.tv-jadval thead th { color: var(--ink-3); font-size: 0.875rem; font-weight: 600; }
+.tv-jadval tbody th { color: var(--ink); font-weight: 700; }
+.tv-jadval tbody tr:nth-child(even) { background: var(--ground-2); }
+
+.tv-sep { display: grid; gap: 8px; padding-left: 0; list-style: none; }
+.tv-sep li { padding: 10px 14px; border-left: 3px solid var(--yellow); background: var(--ground-2); border-radius: 0 10px 10px 0; }
+
+.tv-tumanlar {
+  display: grid;
+  gap: 6px 24px;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+}
+.tv-tumanlar a { font-weight: 600; color: var(--purple); text-underline-offset: 4px; }
+.tv-tumanlar a:hover { text-decoration: underline; }
+.tv-tumanlar span { color: var(--ink-3); font-size: 0.875rem; }
+[data-theme="dark"] .tv-tumanlar a { color: #c9aef3; }
+
+.tv-rasm {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-lg);
+  background: #fff;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.tv-rasm img { width: 100%; height: 100%; object-fit: contain; padding: 24px; }
+.tv-belgi.hidden { display: none; }
+.btn.tv-kichik { gap: 6px; min-width: 0; min-height: 44px; padding: 0 8px; font-size: 0.875rem; white-space: nowrap; }

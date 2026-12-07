@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { site } from "@/data/site";
-import { catalogNav, mainNav } from "@/data/navigation";
+import { catalogNav, extraNav, mainNav } from "@/data/navigation";
 import { branches } from "@/data/branches";
 import { content } from "@/lib/content";
 import { Logo } from "@/components/ui/Logo";
@@ -83,7 +83,7 @@ export function Footer() {
           <nav aria-label="Katalog">
             <h2 className={headClass}>Katalog</h2>
             <ul className="mt-5 space-y-3 text-sm">
-              {catalogNav.map((item) => (
+              {[...catalogNav, ...extraNav].map((item) => (
                 <li key={item.href}>
                   <Link href={item.href} className={linkClass}>
                     {item.label}

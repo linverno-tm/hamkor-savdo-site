@@ -5,6 +5,8 @@ import { branches } from "@/data/branches";
 import { site } from "@/data/site";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 import { Yukl } from "@/components/ui/Yukl";
+import { muddatliBelgi } from "@/data/xizmatlar";
+import { TovarSorovOyna, sorovOch } from "@/components/sections/TovarSorov";
 
 /**
  * Katalog — Hamkor CRM'dagi haqiqiy mahsulotlar (egasi 07.12.2026).
@@ -18,6 +20,11 @@ import { Yukl } from "@/components/ui/Yukl";
  * bilish»: pastdagi ariza formasiga mahsulot nomini yozib o'tadi (data-ask,
  * lib/motion.ts) va ariza mavjud yo'l bilan CRM'ga lid bo'lib tushadi. Yonida —
  * filialga qo'ng'iroq (tel:).
+ *
+ * 07.12.2026 (raqobatchilar tadqiqoti, narxsiz g'oyalar): kartochkada muddatli to'lov belgisi (summasiz),
+ * «Oylik to'lovni bilish» oynasi (muddat bilan ariza, TovarSorov.tsx), tilla va mebel uchun «band qilish»,
+ * Telegram'da tovar kodi bilan so'rash (/api/tg.php), telefonlarda IMEI belgisi, mahsulot sahifasiga havola
+ * (/mahsulot/{id}/ — api/mahsulot.php). Katalogda filial, tilla turi va vazni bo'yicha filtr.
  *
  * Ikki ko'rinish:
  *   - to'liq (/katalog): yo'nalish tugmalari, qidiruv, "Yana ko'rsatish";
@@ -65,55 +72,129 @@ function phoneFor(codes: readonly string[]): string {
   return site.phone;
 }
 
-async function load(t: string, q: string, p: number, n: number, signal?: AbortSignal): Promise<Page> {
-  const u = `/api/katalog.php?t=${encodeURIComponent(t)}&q=${encodeURIComponent(q)}&p=${p}&n=${n}`;
+type Filtr = { f?: string; k?: string; g?: string };
+
+const SHAHARLAR = [
+  { id: "andijon", label: "Andijon" },
+  { id: "asaka", label: "Asaka" },
+  { id: "shahrixon", label: "Shahrixon" },
+];
+/** CRM tilla nomining boshi (sayt-katalog.ts > TILLA_TURI). */
+const TILLA_TURLARI = ["Uzuk", "Sirg'a", "Zanjir", "Bilaguzuk", "Kulon", "Marjon", "To'plam", "Bolalar sirg'asi"];
+/** katalog-crm.php > hs_kc_vazn_bands bilan bir xil. */
+const VAZNLAR = [
+  { id: "0-2", label: "2 g gacha" },
+  { id: "2-4", label: "2–4 g" },
+  { id: "4-7", label: "4–7 g" },
+  { id: "7-", label: "7 g dan" },
+];
+
+/** Telefon (smartfon) — kartochkada IMEI belgisi uchun. */
+export const isTelefon = (p: { name: string; category: string }) =>
+  p.category === "texnika" && /smartfon|smartphone|telefon|iphone|redmi|poco|galaxy [asmz]\d|honor \d|tecno|infinix|realme/i.test(p.name);
+
+/** «2026-12-07 03:12:00» -> «07.12». */
+export const holatSana = (u: string | null) => {
+  const m = u?.match(/^\d{4}-(\d{2})-(\d{2})/);
+  return m ? `${m[2]}.${m[1]}` : null;
+};
+
+async function load(t: string, q: string, p: number, n: number, signal?: AbortSignal, fl: Filtr = {}): Promise<Page> {
+  const extra = (["f", "k", "g"] as const).map((k) => (fl[k] ? `&${k}=${encodeURIComponent(fl[k]!)}` : "")).join("");
+  const u = `/api/katalog.php?t=${encodeURIComponent(t)}&q=${encodeURIComponent(q)}&p=${p}&n=${n}${extra}`;
   const r = await fetch(u, { signal, headers: { Accept: "application/json" } });
   if (!r.ok) throw new Error(String(r.status));
   return (await r.json()) as Page;
 }
 
 function KatalogCard({ p }: { p: Item }) {
-  const ask = `Narxini bilmoqchiman: ${p.name}${p.places.length ? ` (${p.places.join(", ")})` : ""} — katalog #${p.id}`;
+  const ask = `Oylik to'lovini bilmoqchiman: ${p.name}${p.places.length ? ` (${p.places.join(", ")})` : ""} — katalog #${p.id}`;
+  const url = `/mahsulot/${p.id}/`;
+  const tovar = { id: p.id, name: p.name, branches: p.branches, category: p.category };
+  const bandMumkin = p.category === "tilla" || p.category === "mebel";
   return (
     <li className="card card-hover flex flex-col overflow-hidden">
-      {p.image ? (
-        <span className="yk block bg-white">
-          <Yukl />
-          <img
-            src={p.image}
-            width={640}
-            height={480}
-            alt={p.name}
-            loading="lazy"
-            decoding="async"
-            className="block aspect-[4/3] w-full object-contain p-3"
-          />
-        </span>
-      ) : (
-        <PhotoPlaceholder className="aspect-[4/3]" caption={LABEL[p.category]} />
-      )}
+      <a href={url} className="block" tabIndex={-1} aria-hidden="true">
+        {p.image ? (
+          <span className="yk block bg-white">
+            <Yukl />
+            <img
+              src={p.image}
+              width={640}
+              height={480}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="block aspect-[4/3] w-full object-contain p-3"
+            />
+          </span>
+        ) : (
+          <PhotoPlaceholder className="aspect-[4/3]" caption={LABEL[p.category]} />
+        )}
+      </a>
       <div className="flex flex-1 flex-col p-5">
         <span className="text-xs font-semibold uppercase tracking-wider text-ink-3">
           {LABEL[p.category]}
           {p.brand ? ` · ${p.brand}` : ""}
         </span>
-        <h3 className="mt-1 line-clamp-3 font-semibold leading-snug text-ink">{p.name}</h3>
-        {p.places.length ? <p className="mt-2 text-sm text-ink-3">Filial: {p.places.join(", ")}</p> : null}
-        <div className="mt-auto flex gap-2 pt-4">
-          <a href="#ariza" data-ask={ask} className="btn btn-yellow min-w-0 flex-1 whitespace-nowrap px-3">
-            Narxini bilish
+        <h3 className="mt-1 line-clamp-3 font-semibold leading-snug text-ink">
+          <a href={url} className="hover:text-purple">
+            {p.name}
           </a>
-          <a href={`tel:${phoneFor(p.branches)}`} className="btn btn-outline shrink-0 px-4" aria-label={`Qo'ng'iroq qilish: ${p.name}`}>
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />
-            </svg>
+        </h3>
+        {isTelefon(p) ? <span className="tv-belgi mt-2">IMEI ro&apos;yxatdan o&apos;tgan</span> : null}
+        <p className="tv-muddat mt-2">{muddatliBelgi}</p>
+        {p.places.length ? <p className="mt-1 text-sm text-ink-3">Filialda bor: {p.places.join(", ")}</p> : null}
+        <div className="mt-auto pt-4">
+          <a
+            href="#ariza"
+            data-ask={ask}
+            onClick={(e) => {
+              if (sorovOch("oylik", tovar)) e.preventDefault();
+            }}
+            className="btn btn-yellow w-full whitespace-nowrap px-3"
+          >
+            Oylik to&apos;lovni bilish
           </a>
+          <div className="mt-2 flex gap-2">
+            <a href={`tel:${phoneFor(p.branches)}`} className="btn btn-outline tv-kichik flex-1 px-2" aria-label={`Qo'ng'iroq qilish: ${p.name}`}>
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />
+              </svg>
+              <span aria-hidden="true">Qo&apos;ng&apos;iroq</span>
+            </a>
+            <a
+              href={`/api/tg.php?t=${p.id}`}
+              target="_blank"
+              rel="noopener nofollow"
+              className="btn btn-outline tv-kichik flex-1 px-2"
+              aria-label={`Telegram'da so'rash, tovar kodi ${p.id}`}
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                <path d="M21.4 4.2 2.9 11.3c-1.3.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.5c.3-1.3-.5-1.8-1.3-1.5ZM9.3 14l8.6-5.4c.4-.3.8-.1.5.2l-7.1 6.4-.3 3.1L9.3 14Z" />
+              </svg>
+              <span aria-hidden="true">Telegram</span>
+            </a>
+          </div>
         </div>
-        <p className="mt-2 text-xs leading-snug text-ink-3">Aniq narx va mavjudligini qo&apos;ng&apos;iroq qilib bilib oling</p>
+        {bandMumkin ? (
+          <button
+            type="button"
+            className="tap mt-3 self-start text-left text-sm font-semibold text-purple underline-offset-4 hover:underline"
+            onClick={() => sorovOch("band", tovar)}
+          >
+            Do&apos;konda ko&apos;rish uchun band qilish
+          </button>
+        ) : null}
       </div>
     </li>
   );
 }
+
+const chipSm = (on: boolean) =>
+  `tap rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors ${
+    on ? "border-purple bg-purple text-white" : "border-purple-100 text-purple hover:border-purple"
+  }`;
 
 const chip = (on: boolean) =>
   `tap rounded-full border-2 px-4 py-2 text-base font-semibold transition-colors ${
@@ -128,8 +209,17 @@ export function CrmKatalog() {
   const url = useMemo(() => {
     const sp = new URLSearchParams(search ?? "");
     const t0 = sp.get("t") ?? "";
-    return { t: (CATS.some((c) => c.id === t0) ? t0 : "") as KatalogCat | "", q: (sp.get("q") ?? "").slice(0, 80) };
+    return {
+      t: (CATS.some((c) => c.id === t0) ? t0 : "") as KatalogCat | "",
+      q: (sp.get("q") ?? "").slice(0, 80),
+      f: SHAHARLAR.some((x) => x.id === sp.get("f")) ? sp.get("f")! : "",
+      k: TILLA_TURLARI.includes(sp.get("k") ?? "") ? sp.get("k")! : "",
+      g: VAZNLAR.some((x) => x.id === sp.get("g")) ? sp.get("g")! : "",
+    };
   }, [search]);
+  const [fSel, setF] = useState<string | null>(null);
+  const [kSel, setK] = useState<string | null>(null);
+  const [gSel, setG] = useState<string | null>(null);
   const [tSel, setT] = useState<KatalogCat | "" | null>(null);
   const [qSel, setQ] = useState<string | null>(null);
   const [qLiveSel, setQLive] = useState<string | null>(null);
@@ -137,6 +227,10 @@ export function CrmKatalog() {
   const t = tSel ?? url.t;
   const q = qSel ?? url.q.trim();
   const qLive = qLiveSel ?? url.q;
+  const f = fSel ?? url.f;
+  // Tilla turi va vazni faqat «Tilla» tanlanganda.
+  const k = t === "tilla" ? kSel ?? url.k : "";
+  const g = t === "tilla" ? gSel ?? url.g : "";
   const [data, setData] = useState<Page | null>(null);
   const [items, setItems] = useState<Item[]>([]);
   const [state, setState] = useState<"load" | "ok" | "err" | "more">("load");
@@ -153,7 +247,7 @@ export function CrmKatalog() {
     if (!ready) return;
     const ac = new AbortController();
     queueMicrotask(() => setState("load"));
-    load(t, q, 1, PER, ac.signal)
+    load(t, q, 1, PER, ac.signal, { f, k, g })
       .then((d) => {
         setData(d);
         setItems(d.items);
@@ -165,15 +259,18 @@ export function CrmKatalog() {
     const sp = new URLSearchParams();
     if (t) sp.set("t", t);
     if (q) sp.set("q", q);
+    if (f) sp.set("f", f);
+    if (k) sp.set("k", k);
+    if (g) sp.set("g", g);
     const s = sp.toString();
     window.history.replaceState(null, "", `${window.location.pathname}${s ? `?${s}` : ""}${window.location.hash}`);
     return () => ac.abort();
-  }, [t, q, ready]);
+  }, [t, q, f, k, g, ready]);
 
   const more = () => {
     if (!data || state !== "ok") return;
     setState("more");
-    load(t, q, data.page + 1, PER)
+    load(t, q, data.page + 1, PER, undefined, { f, k, g })
       .then((d) => {
         setData(d);
         setItems((cur) => [...cur, ...d.items.filter((i) => !cur.some((c) => c.id === i.id))]);
@@ -222,13 +319,45 @@ export function CrmKatalog() {
         </label>
       </div>
 
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <span className="mr-1 text-sm font-semibold text-ink-2">Filial:</span>
+        <button type="button" className={chipSm(f === "")} aria-pressed={f === ""} onClick={() => setF("")}>
+          Hammasi
+        </button>
+        {SHAHARLAR.map((x) => (
+          <button key={x.id} type="button" className={chipSm(f === x.id)} aria-pressed={f === x.id} onClick={() => setF(f === x.id ? "" : x.id)}>
+            {x.label}
+          </button>
+        ))}
+      </div>
+      {t === "tilla" ? (
+        <>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <span className="mr-1 text-sm font-semibold text-ink-2">Turi:</span>
+            {TILLA_TURLARI.map((x) => (
+              <button key={x} type="button" className={chipSm(k === x)} aria-pressed={k === x} onClick={() => setK(k === x ? "" : x)}>
+                {x}
+              </button>
+            ))}
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <span className="mr-1 text-sm font-semibold text-ink-2">Vazni:</span>
+            {VAZNLAR.map((x) => (
+              <button key={x.id} type="button" className={chipSm(g === x.id)} aria-pressed={g === x.id} onClick={() => setG(g === x.id ? "" : x.id)}>
+                {x.label}
+              </button>
+            ))}
+          </div>
+        </>
+      ) : null}
+
       <p className="mt-4 text-sm text-ink-3" aria-live="polite">
         {state === "load"
           ? "Yuklanmoqda…"
           : state === "err"
             ? "Katalogni yuklab bo'lmadi. Sahifani yangilang yoki ariza qoldiring."
             : data
-              ? `${data.total} ta mahsulot${q ? ` — «${q}» bo'yicha` : ""}. Narx va aniq mavjudligini qo'ng'iroq qilib yoki ariza qoldirib biling.`
+              ? `${data.total} ta mahsulot${q ? ` — «${q}» bo'yicha` : ""}${holatSana(data.updated_at) ? `, ${holatSana(data.updated_at)} holatiga` : ""}. Narx va oylik to'lovni qo'ng'iroq qilib yoki ariza qoldirib biling.`
               : ""}
       </p>
 
@@ -253,33 +382,54 @@ export function CrmKatalog() {
           </button>
         </div>
       ) : null}
+      <TovarSorovOyna />
     </div>
   );
 }
 
 /** Yo'nalish sahifasidagi qisqa ro'yxat: shu yo'nalishdan bir nechta mahsulot. */
-export function CrmTanlov({ cat, title, n = 8 }: { cat: KatalogCat; title: string; n?: number }) {
+export function CrmTanlov({
+  cat,
+  title,
+  n = 8,
+  q = "",
+  lead,
+  id,
+}: {
+  cat: KatalogCat;
+  title: string;
+  n?: number;
+  /** Qidiruv so'zi (to'y sahifasi: «uzuk»). */
+  q?: string;
+  lead?: string;
+  id?: string;
+}) {
   const [data, setData] = useState<Page | null>(null);
 
   useEffect(() => {
     const ac = new AbortController();
-    load(cat, "", 1, n, ac.signal)
+    load(cat, q, 1, n, ac.signal)
       .then(setData)
       .catch(() => setData(null));
     return () => ac.abort();
-  }, [cat, n]);
+  }, [cat, n, q]);
+  const hid = id ?? `tanlov-${cat}`;
 
   if (!data || data.items.length === 0) return null;
   return (
-    <section aria-labelledby={`tanlov-${cat}`} className="bg-ground-2 py-12 sm:py-20">
+    <section aria-labelledby={hid} className="bg-ground-2 py-12 sm:py-20">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <p className="kicker">Katalogdan</p>
-        <h2 id={`tanlov-${cat}`} className="display mt-3 text-3xl sm:text-4xl">
+        <h2 id={hid} className="display mt-3 text-3xl sm:text-4xl">
           {title}
         </h2>
         <p className="mt-3 max-w-2xl text-lg leading-relaxed text-ink-2">
-          Do&apos;konlarimizda bor mahsulotlar. Narxini va {site.facts.installmentMonthsMax} oygacha muddatli to&apos;lov shartini
-          qo&apos;ng&apos;iroq qilib bilib oling.
+          {lead ?? (
+            <>
+              Do&apos;konlarimizda bor mahsulotlar. Narxini va {site.facts.installmentMonthsMax} oygacha muddatli to&apos;lov shartini
+              qo&apos;ng&apos;iroq qilib bilib oling.
+            </>
+          )}
         </p>
         <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {data.items.map((p) => (
@@ -287,10 +437,11 @@ export function CrmTanlov({ cat, title, n = 8 }: { cat: KatalogCat; title: strin
           ))}
         </ul>
         <div className="mt-8">
-          <a href={`/katalog/?t=${cat}`} className="btn btn-primary">
+          <a href={`/katalog/?t=${cat}${q ? `&q=${encodeURIComponent(q)}` : ""}`} className="btn btn-primary">
             Hammasini ko&apos;rish ({data.total})
           </a>
         </div>
+        <TovarSorovOyna />
       </div>
     </section>
   );

@@ -12,8 +12,9 @@ export default function robots(): MetadataRoute.Robots {
       /* `/rahmat/` — ariza yuborilgandan keyingi sahifa: qidiruvdan unga
          tushgan odam nima uchun rahmat aytilayotganini tushunmaydi.
          `/api/` — forma qabul qiluvchisi, sahifa emas. */
-      disallow: ["/rahmat/", "/api/", "/admin/", "/uz-kr/rahmat/"],
+      /* `/mahsulot/shablon/` — mahsulot sahifalarining bo'sh shabloni (api/mahsulot.php to'ldiradi). */
+      disallow: ["/rahmat/", "/api/", "/admin/", "/uz-kr/rahmat/", "/mahsulot/shablon/", "/uz-kr/mahsulot/"],
     },
-    sitemap: absolute("/sitemap.xml"),
+    sitemap: [absolute("/sitemap.xml"), absolute("/sitemap-mahsulot.xml")],
   };
 }

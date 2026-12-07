@@ -11,7 +11,7 @@ import { CrmKatalog } from "@/components/sections/CrmKatalog";
 
 export const metadata: Metadata = {
   title: "Katalog — HAMKOR SAVDO",
-  description: "HAMKOR SAVDO mahsulotlari: texnika, mebel, tilla va skuterlar — 12 oygacha muddatli to'lov. Narxini qo'ng'iroq qilib bilib oling.",
+  description: `Do'konlarimizda hozir bor texnika, mebel, tilla va skuterlar — ${site.facts.installmentMonthsMax} oygacha muddatli to'lov, pasport va karta bilan. Andijon, Asaka, Shahrixon filiallari. Ro'yxat har kuni yangilanadi.`,
   alternates: { canonical: absolute("/katalog") },
   // Mahsulotlar CRM'dan (CrmKatalog, /api/katalog.php) — sahifa endi bo'sh emas.
   robots: { index: true, follow: true },

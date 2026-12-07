@@ -67,6 +67,8 @@ export interface Content {
     freeDeliveryArea: string;
     deliveryArea: string;
     warrantyMonths: number | null;
+    /** Andijon viloyatida yetkazish necha kunda (0 — shu kuni). Egasi aytmaguncha yo'q (data/xizmatlar.ts). */
+    deliveryDays?: number | null;
     yearFounded: number | null;
   };
   texts: {
@@ -75,6 +77,11 @@ export interface Content {
     companyStory: string;
     specialOrderLead: string;
     finalCtaLead: string;
+    /* Muddatli to'lov shartlari (07.12.2026) — egasi yozadi; bo'sh yoki yo'q bo'lsa saytda chiqmaydi
+       (components/sections/MuddatliKimga.tsx). O'ylab topilgan foiz yoki penya yozilmaydi. */
+    installmentMarkup?: string;
+    installmentLate?: string;
+    installmentEarly?: string;
   };
   branches: ContentBranch[];
   photos: Record<string, PhotoPrefs>;

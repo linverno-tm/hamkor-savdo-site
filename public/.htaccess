@@ -19,6 +19,13 @@
   RewriteCond %{HTTP:X-Forwarded-Proto} !https
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+  # --- Mahsulot sahifalari (07.12.2026): /mahsulot/123/ -> api/mahsulot.php (shablonni katalog
+  # keshidan to'ldiradi). Shablonning o'zi tashqaridan ochilmaydi. Mahsulotlar xaritasi — PHP'dan.
+  RewriteRule ^mahsulot/shablon(/|$) - [R=404,L]
+  RewriteRule ^mahsulot/([0-9]{1,15})$ /mahsulot/$1/ [R=301,L]
+  RewriteRule ^mahsulot/([0-9]{1,15})/$ api/mahsulot.php?id=$1 [L,QSA]
+  RewriteRule ^sitemap-mahsulot\.xml$ api/mahsulot-sitemap.php [L]
+
   # --- Next.js ning sahifa ma'lumot fayllari ---
   #
   # Brauzerdagi Next havolani oldindan yuklab qo'yish uchun shunday manzil

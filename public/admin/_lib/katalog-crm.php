@@ -440,12 +440,46 @@ function hs_kc_public_item($it)
     );
 }
 
+/** Filial filtri: shahar (andijon | asaka | shahrixon) -> filial kodlari. */
+function hs_kc_city_codes($f)
+{
+    $map = array(
+        'andijon' => array('andijon-amir-temur'),
+        'asaka' => array('asaka-umid'),
+        'shahrixon' => array('shahrixon-ozodbek', 'shahrixon-bog'),
+    );
+    return isset($map[$f]) ? $map[$f] : array();
+}
+
+/** Tilla nomidan («Uzuk · Caravan · 2,99 g») turi va gramm. CRM shu ko'rinishda beradi (sayt-katalog.ts > tillaNomi). */
+function hs_kc_tilla($name)
+{
+    $parts = explode(' · ', $name);
+    $turi = trim(preg_replace('/\s*\(kumush\)$/u', '', $parts[0]));
+    $g = null;
+    if (preg_match('/(\d{1,3}(?:,\d{1,3})?) g$/u', $name, $m)) {
+        $g = (float) str_replace(',', '.', $m[1]);
+    }
+    return array($turi, $g);
+}
+
+/** Vazn oraliqlari (gramm): kalit => [dan, gacha). Saytdagi tugmalar bilan bir xil (CrmKatalog.tsx). */
+function hs_kc_vazn_bands()
+{
+    return array('0-2' => array(0, 2), '2-4' => array(2, 4), '4-7' => array(4, 7), '7-' => array(7, 10000));
+}
+
 /**
  * Sahifa uchun tanlov. $t — yo'nalish ('' — hammasi), $q — qidiruv, $page (1 dan), $per.
+ * $opt (ixtiyoriy): f — shahar (filial filtri), k — tilla turi («Uzuk»), g — vazn oralig'i (hs_kc_vazn_bands).
  * Qaytaradi: massiv (items, total, page, pages, counts, updated_at). Narx yo'q.
  */
-function hs_kc_query($t, $q, $page, $per)
+function hs_kc_query($t, $q, $page, $per, $opt = array())
 {
+    $codes = hs_kc_city_codes(isset($opt['f']) ? (string) $opt['f'] : '');
+    $kTur = isset($opt['k']) ? mb_substr((string) $opt['k'], 0, 30) : '';
+    $bands = hs_kc_vazn_bands();
+    $band = isset($opt['g'], $bands[$opt['g']]) ? $bands[$opt['g']] : null;
     $d = hs_kc_enabled() ? hs_kc_load() : null;
     $empty = array('items' => array(), 'total' => 0, 'page' => 1, 'pages' => 0, 'counts' => (object) array(), 'updated_at' => null);
     if (!$d) {
@@ -486,8 +520,22 @@ function hs_kc_query($t, $q, $page, $per)
                 }
             }
         }
+        if ($codes && !array_intersect($codes, $it['branches'])) {
+            continue;
+        }
         $counts[$it['category']]++;
         if ($t === '' || $it['category'] === $t) {
+            if ($it['category'] === 'tilla' && ($kTur !== '' || $band)) {
+                list($tur, $g) = hs_kc_tilla($it['name']);
+                if ($kTur !== '' && $tur !== $kTur) {
+                    continue;
+                }
+                if ($band && ($g === null || $g < $band[0] || $g >= $band[1])) {
+                    continue;
+                }
+            } elseif ($kTur !== '' || $band) {
+                continue;
+            }
             $hits[] = $it;
         }
     }
