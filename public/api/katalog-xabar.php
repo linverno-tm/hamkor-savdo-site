@@ -1,8 +1,11 @@
 <?php
 /**
- * CRM'dan tezkor xabar: do'konda shu tovarlarning qoldig'i tugadi yoki paydo bo'ldi.
+ * CRM'dan tezkor xabar: do'konda shu tovarlarning qoldig'i tugadi yoki paydo bo'ldi, narxi,
+ * ustamasi, aksiyasi, nomi yoki rasmi o'zgardi (egasi: «narx … o'zgarsa u ham yangilanib tursin»).
  *
  *   POST /api/katalog-xabar.php   Authorization: Bearer <katalog_xabar_kalit>   {"ids":[1,2,3]}
+ *   {"full":true} — umumiy ustama, $ kursi o'zgardi yoki birdaniga juda ko'p tovar (tilla kunlik
+ *   narxi): to'liq ro'yxat qayta olinadi.
  *   202 {"ok":true}   401 kalit   400 ids
  *
  * CRM tomoni: hamkor-crm, src/domain/integrations/sayt-katalog (SAYT_KATALOG_XABAR_KALIT).
@@ -51,7 +54,8 @@ if (is_array($data) && isset($data['ids']) && is_array($data['ids'])) {
     }
 }
 $ids = array_keys($ids);
-if (!$ids || count($ids) > 500) {
+$full = is_array($data) && isset($data['full']) && $data['full'] === true;
+if (!$full && (!$ids || count($ids) > 500)) {
     $javob(400, array('ok' => false, 'error' => 'ids'));
     exit;
 }
@@ -62,7 +66,7 @@ if (function_exists('fastcgi_finish_request')) {
 @set_time_limit(120);
 ignore_user_abort(true);
 if (hs_kc_enabled() && hs_crm_key() !== '') {
-    list($ok, $msg) = hs_kc_refresh_ids($ids);
+    list($ok, $msg) = $full ? hs_kc_refresh(true) : hs_kc_refresh_ids($ids);
     if (!$ok && $msg !== 'band') {
         error_log("HAMKOR SAVDO: katalog xabari bajarilmadi — {$msg}");
     }

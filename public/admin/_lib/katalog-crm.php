@@ -229,8 +229,18 @@ function hs_kc_refresh($force = false)
         return array(true, 'vaqti kelmagan');
     }
     $lock = @fopen(hs_kc_dir() . '/yangilash.lock', 'c');
-    if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) {
-        return array(false, 'Yangilash hozir boshqa jarayonda ketyapti.');
+    /* Majburiy yangilash (panel tugmasi, CRM «full» xabari) band bo'lsa 30 s kutadi: boshqa
+       jarayon CRM'dan o'zgarishdan OLDINGI ro'yxatni olgan bo'lishi mumkin. Cron kutmaydi. */
+    $t0 = microtime(true);
+    while ($lock && !flock($lock, LOCK_EX | LOCK_NB)) {
+        if (!$force || microtime(true) - $t0 > 30) {
+            fclose($lock);
+            return array(false, 'Yangilash hozir boshqa jarayonda ketyapti.');
+        }
+        usleep(250000);
+    }
+    if (!$lock) {
+        return array(false, 'Qulf faylini ochib bo\'lmadi.');
     }
     @set_time_limit(300);
     hs_set_setting('katalog_last_try', (string) time());
@@ -252,17 +262,6 @@ function hs_kc_refresh($force = false)
             hs_set_setting('katalog_error', $why);
             return array(false, $why . '.');
         }
-        $got = hs_kc_images($items, HS_KC_IMG_PER_RUN);
-        // Endi ishlatilmaydigan rasmlar (mahsulot sotilib ketgan yoki rasmi almashgan) — o'chiriladi.
-        $used = array();
-        foreach ($items as $it) {
-            $used[$it['img']] = true;
-        }
-        foreach ((array) glob(hs_kc_dir() . '/rasm/*.jpg') as $f) {
-            if (!isset($used[(int) basename($f, '.jpg')])) {
-                @unlink($f);
-            }
-        }
         $data = array(
             'updated_at' => date('Y-m-d H:i:s'),
             'generated_at' => isset($json['generated_at']) && is_string($json['generated_at']) ? substr($json['generated_at'], 0, 40) : '',
@@ -275,11 +274,24 @@ function hs_kc_refresh($force = false)
         }
         hs_set_setting('katalog_error', '');
         hs_set_setting('katalog_last_ok', (string) time());
-        return array(true, count($items) . ' ta mahsulot yangilandi' . ($got ? ", {$got} ta yangi rasm" : '') . '.');
     } finally {
         flock($lock, LOCK_UN);
         fclose($lock);
     }
+    /* Rasmlar — qulfdan KEYIN: yuklash daqiqalab cho'zilishi mumkin, shu paytda kelgan CRM
+       tezkor xabari (hs_kc_refresh_ids) kutib qolmasin. Rasm fayli tayyor bo'lgach o'zi ko'rinadi. */
+    $got = hs_kc_images($items, HS_KC_IMG_PER_RUN);
+    // Endi ishlatilmaydigan rasmlar (mahsulot sotilib ketgan yoki rasmi almashgan) — o'chiriladi.
+    $used = array();
+    foreach ($items as $it) {
+        $used[$it['img']] = true;
+    }
+    foreach ((array) glob(hs_kc_dir() . '/rasm/*.jpg') as $f) {
+        if (!isset($used[(int) basename($f, '.jpg')])) {
+            @unlink($f);
+        }
+    }
+    return array(true, count($items) . ' ta mahsulot yangilandi' . ($got ? ", {$got} ta yangi rasm" : '') . '.');
 }
 
 /** CRM qatorlari -> tekshirilgan sayt qatorlari (qidiruv kaliti bilan). */
