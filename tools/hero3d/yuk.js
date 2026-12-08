@@ -319,10 +319,8 @@ function buildTruck(L) {
     }
   }
   // G'ildirak ustidagi qora qanotlar.
-  for (const s of [1, -1]) {
-    body.add(box(1.1, 0.08, 0.5, mats.dark, 2.15, 1.12, s * 0.92));
-    body.add(box(1.25, 0.08, 0.7, mats.dark, -1.95, 1.12, s * 0.82));
-  }
+  // (Orqadagisi kuzov ostida — uniki yo'q: yon yozuvni to'sib qo'yardi.)
+  for (const s of [1, -1]) body.add(box(1.1, 0.08, 0.5, mats.dark, 2.15, 1.12, s * 0.8));
   return { truck, body, wheels, lamps, R, mats };
 }
 

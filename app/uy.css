@@ -1701,7 +1701,7 @@ html[data-ab-tel-forma="b"] .uh-form-wrap {
 /* ---------------- yuk mashinasi (UyYol, tools/hero3d/yuk.js) ---------------- */
 .yuk {
   position: relative;
-  margin-top: clamp(40px, 6vw, 72px);
+  margin: clamp(24px, 4vw, 40px) 0 clamp(40px, 6vw, 72px);
   height: clamp(240px, 40vw, 520px);
   border-radius: clamp(18px, 2.4vw, 32px);
   overflow: hidden;
