@@ -74,23 +74,36 @@ function h3d(){
   if(d.readyState==='complete')idle();else addEventListener('load',idle);
 }
 if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',h3d);else h3d();
-/* "Do'kondan uyingizgacha" (components/uy/UyYol.tsx): sahifa aylantirilgan sari yuk mashinasi
-   hikoyasi va pastdagi uch qadam birga yuradi. p (0..1) — mashina sahnasining yuqorisi ekranning
-   72% iga kelganidan pasti ekranning 42% iga kelguncha (sahna ekranda turgan vaqt). window.__yolP — 3D
-   (tools/hero3d/yuk.js) shu qiymatdan o'qiydi; --yol-p — qadamlar orasidagi chiziq to'lishi.
-   Qadam: 1 — tanlaysiz (0–0,34), 2 — pasport va karta (0,34–0,62), 3 — yetkazish. JS bo'lmasa —
-   uch qadam oddiy, hammasi yorug'. */
+/* "Do'kondan uyingizgacha" (components/uy/UyYol.tsx): yuk mashinasi hikoyasi va uch qadam birga.
+   Sahna + qadamlar (.yol-stick) ekranda to'xtab turadi (.yol-pinned), mijoz ostidagi bo'sh
+   yo'lakni (.yol-pin-sp) aylantirgan sari p 0 → 1: 1 — tanlaysiz (0–0,34), 2 — pasport va karta
+   (0,34–0,62), 3 — yetkazish; oxirgi qismda yakuniy holat ko'rinib turadi, keyin sahifa davom etadi.
+   Ekranga sig'masa — avval ixcham (.yol-ixcham: qadam izohlari yashiriladi), baribir sig'masa —
+   to'xtatmasdan, sahna ekranda turgan vaqtga bog'lanadi. window.__yolP — 3D (tools/hero3d/yuk.js);
+   --yol-p — qadamlar orasidagi chiziq. JS bo'lmasa — oddiy uch qadam. */
 function yol(){
   var sec=d.getElementById('muddatli-tolov');if(!sec)return;
-  var st=sec.querySelector('.yuk'),ls=sec.querySelector('.yol-list');if(!st||!ls)return;
-  var li=sec.querySelectorAll('.yol-step,.yuk-q li'),tk=false,last='';
-  var upd=function(){tk=false;var vh=innerHeight||800,a=st.getBoundingClientRect(),b=ls.getBoundingClientRect();
-    var p=(vh*0.72-a.top)/Math.max(1,a.height+vh*0.3);p=p<0?0:p>1?1:p;window.__yolP=p;
+  var pin=sec.querySelector('.yol-pin'),sk=sec.querySelector('.yol-stick'),sp=sec.querySelector('.yol-pin-sp'),st=sec.querySelector('.yuk');
+  if(!pin||!sk||!sp||!st)return;
+  var li=sec.querySelectorAll('.yol-step,.yuk-q li'),hd=d.querySelector('[data-site-header]'),tk=false,last='',top=0,pinned=false;
+  var fit=function(){
+    var vh=innerHeight||800;top=Math.round((hd?hd.getBoundingClientRect().bottom:0)+12);
+    sec.classList.remove('yol-ixcham');sec.classList.add('yol-pinned');
+    if(sk.offsetHeight+top+8>vh)sec.classList.add('yol-ixcham');
+    pinned=sk.offsetHeight+top+8<=vh;sec.classList.toggle('yol-pinned',pinned);
+    sec.style.setProperty('--pin-top',top+'px');last='';
+  };
+  var upd=function(){tk=false;var vh=innerHeight||800,p;
+    if(pinned){p=(top-pin.getBoundingClientRect().top)/Math.max(1,sp.offsetHeight*0.85);}
+    else{var a=st.getBoundingClientRect();p=(vh*0.72-a.top)/Math.max(1,a.height+vh*0.3);}
+    p=p<0?0:p>1?1:p;window.__yolP=p;
     var q=p<0.34?1:p<0.62?2:3,end=p>=0.97,k=q+(end?'e':'')+Math.round(p*200);if(k===last)return;last=k;
     sec.style.setProperty('--yol-p',p.toFixed(3));sec.setAttribute('data-qadam',String(q));
     for(var i=0;i<li.length;i++){var n=i%3+1;li[i].classList.toggle('is-now',n===q&&!end);li[i].classList.toggle('is-done',n<q||end);}};
   var on=function(){if(!tk){tk=true;requestAnimationFrame(upd);}};
-  addEventListener('scroll',on,{passive:true});addEventListener('resize',on);upd();
+  addEventListener('scroll',on,{passive:true});
+  addEventListener('resize',function(){fit();on();});
+  fit();upd();
 }
 if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',yol);else yol();
 /* Sayt ichida boshqa sahifaga o'tilmoqda — keyingi <main> yumshoq kirsin
