@@ -74,6 +74,25 @@ function h3d(){
   if(d.readyState==='complete')idle();else addEventListener('load',idle);
 }
 if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',h3d);else h3d();
+/* "Do'kondan uyingizgacha" (components/uy/UyYol.tsx): sahifa aylantirilgan sari yuk mashinasi
+   hikoyasi va pastdagi uch qadam birga yuradi. p (0..1) — mashina sahnasining yuqorisi ekranning
+   72% iga kelganidan pasti ekranning 42% iga kelguncha (sahna ekranda turgan vaqt). window.__yolP — 3D
+   (tools/hero3d/yuk.js) shu qiymatdan o'qiydi; --yol-p — qadamlar orasidagi chiziq to'lishi.
+   Qadam: 1 — tanlaysiz (0–0,34), 2 — pasport va karta (0,34–0,62), 3 — yetkazish. JS bo'lmasa —
+   uch qadam oddiy, hammasi yorug'. */
+function yol(){
+  var sec=d.getElementById('muddatli-tolov');if(!sec)return;
+  var st=sec.querySelector('.yuk'),ls=sec.querySelector('.yol-list');if(!st||!ls)return;
+  var li=sec.querySelectorAll('.yol-step,.yuk-q li'),tk=false,last='';
+  var upd=function(){tk=false;var vh=innerHeight||800,a=st.getBoundingClientRect(),b=ls.getBoundingClientRect();
+    var p=(vh*0.72-a.top)/Math.max(1,a.height+vh*0.3);p=p<0?0:p>1?1:p;window.__yolP=p;
+    var q=p<0.34?1:p<0.62?2:3,end=p>=0.97,k=q+(end?'e':'')+Math.round(p*200);if(k===last)return;last=k;
+    sec.style.setProperty('--yol-p',p.toFixed(3));sec.setAttribute('data-qadam',String(q));
+    for(var i=0;i<li.length;i++){var n=i%3+1;li[i].classList.toggle('is-now',n===q&&!end);li[i].classList.toggle('is-done',n<q||end);}};
+  var on=function(){if(!tk){tk=true;requestAnimationFrame(upd);}};
+  addEventListener('scroll',on,{passive:true});addEventListener('resize',on);upd();
+}
+if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',yol);else yol();
 /* Sayt ichida boshqa sahifaga o'tilmoqda — keyingi <main> yumshoq kirsin
    (app/globals.css > page-in). Ilk yuklanishda yo'q: LCP buzilmasin. */
 d.addEventListener('click',function(e){

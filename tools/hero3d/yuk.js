@@ -6,14 +6,11 @@
  * binafsha kabina, oq kuzov, kuzov yonida va orqa eshikda brend logotipi (sahifadagi
  * #hs-logo-mark / #hs-logo-word yo'llaridan chiziladi — logo nusxalanmaydi).
  *
- * Harakat:
- *  - Mashina joyida, dunyo (yo'l chiziqlari, chiroq ustunlari, shahar) orqaga oqadi —
- *    g'ildiraklar bosib o'tilgan masofaga mos aylanadi, kuzov biroz chayqaladi.
- *  - Blok birinchi ko'ringanda mashina chapdan kirib, sekinlab o'rtaga keladi.
- *  - Sahifa aylantirilganda kamera mashina atrofida aylanadi: orqa-yondan → old-yonga
- *    (avval orqa eshikdagi belgi, keyin faralar ko'rinadi).
- *  - Sichqoncha / barmoq tegsa — faralar ikki marta yonib-o'chadi.
- *  - Harakat kamaytirilgan bo'lsa — bitta qotgan kadr (old-yon ko'rinish).
+ * Harakat — pastdagi uch qadam bilan bitta hikoya (egasi 08.12: "ikkalasi bir-biriga bog'liq"):
+ * sahifa aylantirilgan sari (lib/motion.ts > yol, window.__yolP) do'kondan quti yuklanadi (1),
+ * mashina ustida pasport va karta tasdiqlanadi (2), mashina yo'lga chiqib uyga yetadi va
+ * derazada chiroq yonadi (3). Pastdagi qadamlar va ular orasidagi chiziq shu bilan birga yonadi.
+ * G'ildiraklar bosib o'tilgan yo'lga mos aylanadi; tegilganda faralar yonib-o'chadi.
  */
 import {
   Scene,
@@ -346,13 +343,166 @@ function lamppost(glowMat, poleMat) {
   return g;
 }
 
+/** Do'kon old tomoni: vitrina oynasi (ichida texnika siluetlari, iliq yorug'), tepada logotipli peshtoq. */
+function shopTexture(L) {
+  const [c, g] = canvas(1400, 900);
+  g.fillStyle = "#2f1848";
+  g.fillRect(0, 0, 1400, 900);
+  // Peshtoq.
+  g.fillStyle = PURPLE;
+  g.fillRect(0, 60, 1400, 210);
+  g.fillStyle = YELLOW;
+  g.fillRect(0, 270, 1400, 16);
+  if (L.mark && L.word) {
+    const s = 560 / 1064;
+    g.save();
+    g.translate(420, 90);
+    g.scale(s, s);
+    g.fillStyle = "#ffffff";
+    g.fill(L.mark, "evenodd");
+    g.fill(L.word, "evenodd");
+    g.restore();
+  }
+  // Vitrina.
+  const glass = g.createLinearGradient(0, 330, 0, 860);
+  glass.addColorStop(0, "#ffe6a8");
+  glass.addColorStop(1, "#f0c66e");
+  g.fillStyle = glass;
+  g.fillRect(70, 330, 1260, 530);
+  g.fillStyle = "rgba(47,24,72,0.55)";
+  // Muzlatgich, kir mashina, televizor siluetlari.
+  g.fillRect(140, 420, 150, 440);
+  g.fillRect(330, 620, 170, 240);
+  g.beginPath();
+  g.arc(415, 735, 55, 0, Math.PI * 2);
+  g.fillStyle = "rgba(255,240,200,0.7)";
+  g.fill();
+  g.fillStyle = "rgba(47,24,72,0.55)";
+  g.fillRect(930, 470, 300, 180);
+  g.fillRect(1070, 650, 20, 70);
+  g.fillRect(1010, 720, 140, 14);
+  // Eshik.
+  g.fillStyle = "rgba(255,255,255,0.35)";
+  g.fillRect(600, 430, 220, 430);
+  g.strokeStyle = "#2f1848";
+  g.lineWidth = 14;
+  g.strokeRect(600, 430, 220, 430);
+  g.beginPath();
+  g.moveTo(710, 430);
+  g.lineTo(710, 860);
+  g.stroke();
+  // Romlar.
+  g.lineWidth = 18;
+  g.strokeRect(70, 330, 1260, 530);
+  return tex(c);
+}
+
+/** Karton quti — yuklanadigan mahsulot (yonida belgi). */
+function cartonTexture(L) {
+  const [c, g] = canvas(256, 256);
+  g.fillStyle = "#c9935a";
+  g.fillRect(0, 0, 256, 256);
+  g.fillStyle = "#b47e47";
+  g.fillRect(112, 0, 32, 256);
+  if (L.mark) {
+    const s = 90 / 254;
+    g.save();
+    g.translate(30, 30);
+    g.scale(s, s);
+    g.fillStyle = PURPLE;
+    g.fill(L.mark, "evenodd");
+    g.restore();
+  }
+  return tex(c);
+}
+
+/** Pasport va karta (2-qadam) va alohida tasdiq belgisi. */
+function docsTexture() {
+  const [c, g] = canvas(512, 340);
+  const rr = (x, y, w, h, r, col) => {
+    g.fillStyle = col;
+    g.beginPath();
+    g.roundRect(x, y, w, h, r);
+    g.fill();
+  };
+  rr(30, 20, 220, 300, 22, PURPLE);
+  g.strokeStyle = YELLOW;
+  g.lineWidth = 14;
+  g.beginPath();
+  g.arc(140, 130, 44, 0, Math.PI * 2);
+  g.stroke();
+  rr(70, 230, 140, 12, 6, "rgba(255,255,255,0.6)");
+  rr(90, 258, 100, 12, 6, "rgba(255,255,255,0.6)");
+  rr(190, 130, 290, 180, 24, "#ffffff");
+  rr(200, 140, 270, 160, 18, YELLOW);
+  rr(230, 175, 60, 44, 8, "rgba(47,24,72,0.4)");
+  for (let i = 0; i < 4; i++) rr(230 + i * 58, 250, 40, 12, 4, "#2f1848");
+  return tex(c);
+}
+function checkTexture() {
+  const [c, g] = canvas(256, 256);
+  g.fillStyle = YELLOW;
+  g.beginPath();
+  g.arc(128, 128, 116, 0, Math.PI * 2);
+  g.fill();
+  g.strokeStyle = "#2f1848";
+  g.lineWidth = 30;
+  g.lineCap = "round";
+  g.lineJoin = "round";
+  g.beginPath();
+  g.moveTo(70, 132);
+  g.lineTo(112, 174);
+  g.lineTo(188, 90);
+  g.stroke();
+  return tex(c);
+}
+
+/** Uy: binafsha devor, uchburchak tom, deraza (yetkazilganda yonadi), eshik. */
+function buildHouse() {
+  const g = new Group();
+  const wall = new MeshStandardMaterial({ color: PURPLE, roughness: 0.7 });
+  const roofM = new MeshStandardMaterial({ color: 0x2a1543, roughness: 0.8 });
+  g.add(box(5, 3.2, 4, wall, 0, 1.6, 0));
+  const roof = new Mesh(new CylinderGeometry(0.01, 3.9, 2.2, 4, 1), roofM);
+  roof.rotation.y = Math.PI / 4;
+  roof.scale.set(1, 1, 0.82);
+  roof.position.y = 4.3;
+  g.add(roof);
+  const winMat = new MeshBasicMaterial({ color: 0x2a1840 });
+  const win = new Mesh(new PlaneGeometry(1.5, 1.2), winMat);
+  win.position.set(-1.1, 1.9, 2.01);
+  g.add(win);
+  const frame = new MeshBasicMaterial({ color: 0x2a1543 });
+  const fx = new Mesh(new PlaneGeometry(0.08, 1.2), frame);
+  fx.position.set(-1.1, 1.9, 2.02);
+  g.add(fx);
+  const fy = new Mesh(new PlaneGeometry(1.5, 0.08), frame);
+  fy.position.set(-1.1, 1.9, 2.02);
+  g.add(fy);
+  const door = new Mesh(new PlaneGeometry(1.0, 2.0), new MeshStandardMaterial({ color: 0x2a1543 }));
+  door.position.set(1.2, 1.0, 2.01);
+  g.add(door);
+  return { g, winMat };
+}
+
+const smooth = (a, b, x) => {
+  const t = MathUtils.clamp((x - a) / (b - a), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+
+/* Hikoya (p — lib/motion.ts > yol, sahifa aylantirilishi):
+   0–0,34  1-qadam: mashina do'kon oldida, quti do'kondan mashinaga yuklanadi;
+   0,34–0,62  2-qadam: mashina ustida pasport va karta, keyin tasdiq belgisi;
+   0,62–1  3-qadam: mashina yo'lga chiqib uyga yetadi, deraza yonadi, faralar "salom" beradi. */
+const ROUTE = 30; // do'kondan uygacha masofa
+
 export function mountTruck(host, { makeRenderer, loop }) {
   const L = logoPaths();
   const renderer = makeRenderer(1.5);
   renderer.setClearColor(SKY, 1);
   host.appendChild(renderer.domElement);
   const scene = new Scene();
-  scene.fog = new Fog(SKY, 16, 46);
+  scene.fog = new Fog(SKY, 18, 52);
   scene.background = new Color(SKY);
 
   scene.add(new HemisphereLight(0xd9ccff, 0x1a0f28, 1.5));
@@ -363,30 +513,27 @@ export function mountTruck(host, { makeRenderer, loop }) {
   rim.position.set(-6, 4, -8);
   scene.add(rim);
 
-  // Yo'l.
+  // Yo'l, trotuar, yer.
   const roadTex = roadTexture();
-  roadTex.repeat.set(10, 1);
-  const road = new Mesh(new PlaneGeometry(120, 7.2), new MeshStandardMaterial({ map: roadTex, roughness: 0.95 }));
+  roadTex.repeat.set(16, 1);
+  const road = new Mesh(new PlaneGeometry(160, 7.2), new MeshStandardMaterial({ map: roadTex, roughness: 0.95 }));
   road.rotation.x = -Math.PI / 2;
-  road.position.set(0, 0, 0.3);
+  road.position.set(ROUTE / 2, 0, 0.3);
   scene.add(road);
-  // Yo'l cheti (trotuar) va uzoq yer.
-  const kerb = new Mesh(new BoxGeometry(120, 0.18, 1.6), new MeshStandardMaterial({ color: 0x3a2a50, roughness: 0.9 }));
-  kerb.position.set(0, 0.09, -4.1);
+  const kerb = new Mesh(new BoxGeometry(160, 0.18, 1.6), new MeshStandardMaterial({ color: 0x3a2a50, roughness: 0.9 }));
+  kerb.position.set(ROUTE / 2, 0.09, -4.1);
   scene.add(kerb);
-  const ground = new Mesh(new PlaneGeometry(120, 30), new MeshStandardMaterial({ color: 0x21142f, roughness: 1 }));
+  const ground = new Mesh(new PlaneGeometry(160, 40), new MeshStandardMaterial({ color: 0x21142f, roughness: 1 }));
   ground.rotation.x = -Math.PI / 2;
-  ground.position.set(0, -0.01, -19);
+  ground.position.set(ROUTE / 2, -0.01, -24);
   scene.add(ground);
-
-  // Shahar — ikki qatlam, har xil tezlikda (parallaks).
   const cityTex = cityTexture();
-  cityTex.repeat.set(3, 1);
-  const city = new Mesh(new PlaneGeometry(150, 14), new MeshBasicMaterial({ map: cityTex, fog: false, transparent: true }));
-  city.position.set(0, 4.5, -30);
+  cityTex.repeat.set(4, 1);
+  const city = new Mesh(new PlaneGeometry(200, 16), new MeshBasicMaterial({ map: cityTex, fog: false }));
+  city.position.set(ROUTE / 2, 5, -36);
   scene.add(city);
 
-  // Chiroq ustunlari.
+  // Chiroq ustunlari (joyida turadi — kamera mashina bilan yuradi).
   const glowMat = new MeshBasicMaterial({
     map: blobTexture("rgba(255,214,130,0.55)", "rgba(255,214,130,0)"),
     transparent: true,
@@ -394,16 +541,42 @@ export function mountTruck(host, { makeRenderer, loop }) {
     depthWrite: false,
   });
   const poleMat = new MeshStandardMaterial({ color: 0x4a3a60, roughness: 0.6 });
-  const posts = [];
-  const GAP = 11;
-  for (let i = 0; i < 6; i++) {
+  for (let x = -14; x <= ROUTE + 16; x += 10) {
     const p = lamppost(glowMat, poleMat);
-    p.position.set(-28 + i * GAP, 0, -3.9);
+    p.position.set(x + 4, 0, -3.9);
     scene.add(p);
-    posts.push(p);
   }
 
-  // Mashina, soyasi va fara nuri.
+  // Do'kon (1-qadam) — yo'l boshida.
+  const shop = new Group();
+  shop.position.set(-5.5, 0, -7.4);
+  scene.add(shop);
+  shop.add(box(9, 5.8, 5, new MeshStandardMaterial({ color: 0x2f1848, roughness: 0.8 }), 0, 2.9, 0));
+  const front = new Mesh(new PlaneGeometry(8.6, 5.53), new MeshBasicMaterial({ map: shopTexture(L) }));
+  front.position.set(0, 2.9, 2.51);
+  shop.add(front);
+  const shopGlow = new Mesh(
+    new PlaneGeometry(10, 4),
+    new MeshBasicMaterial({ map: blobTexture("rgba(255,214,140,0.45)", "rgba(255,214,140,0)"), transparent: true, blending: AdditiveBlending, depthWrite: false }),
+  );
+  shopGlow.rotation.x = -Math.PI / 2;
+  shopGlow.position.set(0, 0.03, 4.6);
+  shop.add(shopGlow);
+
+  // Uy (3-qadam) — yo'l oxirida.
+  const H = buildHouse();
+  H.g.position.set(ROUTE + 6.5, 0, -7.6);
+  scene.add(H.g);
+  const homeGlow = new Mesh(
+    new PlaneGeometry(2.8, 2.4),
+    new MeshBasicMaterial({ map: blobTexture("rgba(255,220,120,0.9)", "rgba(255,220,120,0)"), transparent: true, blending: AdditiveBlending, depthWrite: false, opacity: 0 }),
+  );
+  homeGlow.position.set(-1.1, 1.9, 2.05);
+  H.g.add(homeGlow);
+  const winOff = new Color(0x2a1840);
+  const winOn = new Color(0xffe27a);
+
+  // Mashina.
   const T = buildTruck(L);
   scene.add(T.truck);
   const shadow = new Mesh(
@@ -424,46 +597,35 @@ export function mountTruck(host, { makeRenderer, loop }) {
   beam.position.set(6.4, 0.02, 0);
   T.truck.add(beam);
 
-  const camera = new PerspectiveCamera(28, 1, 0.1, 120);
-  const target = { x: 0.2, y: 1.5, z: 0 };
+  // Quti (1-qadam): do'kon eshigidan mashina orqasiga yoy bo'ylab.
+  const carton = new Mesh(new BoxGeometry(0.9, 0.9, 0.9), new MeshStandardMaterial({ map: cartonTexture(L), roughness: 0.8 }));
+  scene.add(carton);
+  const from = { x: -5.5, y: 0.45, z: -4.4 };
 
-  // Kamera burchagi sahifa aylantirilishiga bog'liq: blok pastdan kirganda yondan (0,15 rad),
-  // ekrandan chiqayotganda old-yondan (0,95 rad) — mashina "burilib" faralari bilan qaraydi.
-  // Harakat kamaytirilgan bo'lsa — old-yon, qotgan.
-  let aim = 0.6;
-  let yaw = reduce ? 0.6 : 0.15;
-  function scrollAim() {
-    const r = host.getBoundingClientRect();
-    const vh = innerHeight || 800;
-    const p = MathUtils.clamp((vh - r.top) / (vh + r.height), 0, 1);
-    aim = MathUtils.lerp(0.15, 0.95, p);
-  }
+  // Pasport + karta va tasdiq (2-qadam): mashina ustida, kameraga qarab turadi.
+  const docMat = new MeshBasicMaterial({ map: docsTexture(), transparent: true, opacity: 0, depthWrite: false });
+  const docs = new Mesh(new PlaneGeometry(2.6, 1.73), docMat);
+  scene.add(docs);
+  const chkMat = new MeshBasicMaterial({ map: checkTexture(), transparent: true, opacity: 0, depthWrite: false });
+  const chk = new Mesh(new PlaneGeometry(0.9, 0.9), chkMat);
+  scene.add(chk);
+
+  const camera = new PerspectiveCamera(28, 1, 0.1, 140);
 
   let W = 1;
-  let H = 1;
+  let H2 = 1;
   function size() {
     const r = host.getBoundingClientRect();
     W = Math.max(1, r.width);
-    H = Math.max(1, r.height);
-    renderer.setSize(W, H, false);
+    H2 = Math.max(1, r.height);
+    renderer.setSize(W, H2, false);
     renderer.domElement.style.width = "100%";
     renderer.domElement.style.height = "100%";
-    camera.aspect = W / H;
+    camera.aspect = W / H2;
     camera.updateProjectionMatrix();
   }
 
-  function place() {
-    // Tor ekranda mashina to'liq sig'ishi uchun kamera uzoqroq.
-    const dist = MathUtils.clamp(12.5 / Math.min(1, camera.aspect / 1.9), 12.5, 26);
-    camera.position.set(
-      target.x + Math.sin(yaw) * dist,
-      target.y + 2.6 + (dist - 12.5) * 0.08,
-      target.z + Math.cos(yaw) * dist,
-    );
-    camera.lookAt(target.x, target.y, target.z);
-  }
-
-  // Faralar yonib-o'chishi (bosilganda / sichqoncha kelganda).
+  // Faralar yonib-o'chishi (tegilganda va uyga yetganda).
   let flashT = -1;
   const flash = () => {
     flashT = 0;
@@ -472,36 +634,68 @@ export function mountTruck(host, { makeRenderer, loop }) {
   host.addEventListener("pointerenter", flash);
   host.addEventListener("pointerdown", flash);
 
-  let dist = 0;
-  let enter = reduce ? 1 : 0; // 0 → 1: kirib kelish
+  let p = window.__yolP || 0;
+  let x = ROUTE * smooth(0.62, 0.95, p);
+  let yaw = -0.45;
+  let tx = -2;
+  let vel = 0;
+  let arrived = p >= 0.95;
   let prev = performance.now();
-  const SPEED = 7.5;
 
   const play = loop(host, (now) => {
     const dt = Math.min(0.05, (now - prev) / 1000);
     prev = now;
-    if (!reduce) {
-      scrollAim();
-      yaw += (aim - yaw) * Math.min(1, dt * 3);
-      dist += SPEED * dt;
-      enter = Math.min(1, enter + dt / 2.4);
-    }
-    const e = 1 - Math.pow(1 - enter, 3);
-    T.truck.position.x = MathUtils.lerp(-16, 0, e);
-    // Yerga nisbatan bosib o'tilgan yo'l: dunyo oqimi + kirib kelishdagi o'z yurishi.
-    const roll = dist + T.truck.position.x + 16;
-    for (const w of T.wheels) w.rotation.z = -roll / T.R;
-    // Kuzov: mayda silkinish, tormozda oldinga engashish.
+    p = reduce ? p : window.__yolP || 0;
+    const k = Math.min(1, dt * (reduce ? 60 : 3.2));
+
+    // Mashina: 3-qadamda yo'lga chiqadi; skroll sakrasa ham yumshoq yuradi (g'ildirak shunga mos).
+    const target = ROUTE * smooth(0.62, 0.95, p);
+    const nx = x + (target - x) * k;
+    const v = (nx - x) / Math.max(dt, 1e-3);
+    const acc = (v - vel) / Math.max(dt, 1e-3);
+    vel = v;
+    x = nx;
+    T.truck.position.x = x;
+    for (const w of T.wheels) w.rotation.z = -x / T.R;
     const t = now / 1000;
-    T.body.position.y = reduce ? 0 : Math.sin(t * 9.1) * 0.012 + Math.sin(t * 3.7) * 0.01;
-    T.body.rotation.z = reduce ? 0 : -Math.sin(Math.min(1, enter * 1.25) * Math.PI) * 0.025 + Math.sin(t * 5.3) * 0.002;
-    // Dunyo orqaga oqadi.
-    roadTex.offset.x = (dist / 12) % 1;
-    cityTex.offset.x = (dist / 900) % 1;
-    for (const p of posts) {
-      p.position.x -= SPEED * dt * (reduce ? 0 : 1);
-      if (p.position.x < -30) p.position.x += GAP * posts.length;
-    }
+    const moving = Math.min(1, Math.abs(v) / 3);
+    T.body.position.y = reduce ? 0 : (Math.sin(t * 9.1) * 0.012 + Math.sin(t * 3.7) * 0.008) * (0.3 + moving);
+    T.body.rotation.z += (MathUtils.clamp(-acc * 0.004, -0.035, 0.035) - T.body.rotation.z) * Math.min(1, dt * 6);
+
+    // Quti.
+    const c = smooth(0.06, 0.3, p);
+    const back = { x: x - 3.3, y: 1.3, z: 0 };
+    carton.position.set(
+      MathUtils.lerp(from.x, back.x, c),
+      MathUtils.lerp(from.y, back.y, c) + Math.sin(c * Math.PI) * 1.8,
+      MathUtils.lerp(from.z, back.z, c),
+    );
+    carton.rotation.y = c * 1.6;
+    carton.visible = c < 0.98;
+
+    // Hujjatlar va tasdiq.
+    const dIn = smooth(0.32, 0.4, p) * (1 - smooth(0.62, 0.7, p));
+    docMat.opacity = dIn;
+    docs.visible = dIn > 0.01;
+    docs.position.set(x + 0.4, 4.6 + (1 - dIn) * 0.4, 0);
+    docs.quaternion.copy(camera.quaternion);
+    const ok = smooth(0.48, 0.54, p) * (1 - smooth(0.62, 0.7, p));
+    chkMat.opacity = ok;
+    chk.visible = ok > 0.01;
+    const pop = 0.6 + 0.4 * Math.min(1, ok * 1.4) + Math.sin(Math.min(1, ok) * Math.PI) * 0.25;
+    chk.scale.setScalar(pop);
+    chk.position.set(x + 1.6, 5.2, 0.2);
+    chk.quaternion.copy(camera.quaternion);
+
+    // Uy: yetib kelganda deraza yonadi, faralar "salom" beradi.
+    const lit = smooth(0.9, 0.98, p);
+    H.winMat.color.copy(winOff).lerp(winOn, lit);
+    homeGlow.material.opacity = lit;
+    if (p >= 0.95 && !arrived) {
+      arrived = true;
+      flash();
+    } else if (p < 0.9) arrived = false;
+
     // Faralar.
     let on = 1;
     if (flashT >= 0) {
@@ -511,9 +705,20 @@ export function mountTruck(host, { makeRenderer, loop }) {
     }
     beamMat.opacity = on;
     for (const l of T.lamps) l.material.color.setScalar(on > 0.5 ? 1 : 0.35);
-    place();
+
+    // Kamera: 1–2-qadamda do'kon va mashina birga (orqa-yondan), 3-qadamda mashina ortidan
+    // yon-oldga o'tadi; oxirida uy va mashina birga ko'rinadi.
+    const go = smooth(0.55, 0.75, p);
+    const tgt = MathUtils.lerp(-2.6, x + 0.6, go) + smooth(0.9, 1, p) * 2.2;
+    tx += (tgt - tx) * k;
+    const aimYaw = MathUtils.lerp(-0.42, 0.55, go) - smooth(0.9, 1, p) * 0.25;
+    yaw += (aimYaw - yaw) * k;
+    const dist = MathUtils.clamp(15 / Math.min(1, camera.aspect / 1.9), 15, 30);
+    camera.position.set(tx + Math.sin(yaw) * dist, 4.1 + (dist - 15) * 0.08, Math.cos(yaw) * dist);
+    camera.lookAt(tx, 1.6, -1.2);
+
     renderer.render(scene, camera);
-    return !reduce || flashT >= 0;
+    return true;
   });
 
   new ResizeObserver(() => {
@@ -521,7 +726,6 @@ export function mountTruck(host, { makeRenderer, loop }) {
     play();
   }).observe(host);
   size();
-  if (!reduce) addEventListener("scroll", () => play(), { passive: true });
   host.classList.add("is-3d");
   play();
 }

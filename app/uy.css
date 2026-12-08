@@ -1702,7 +1702,7 @@ html[data-ab-tel-forma="b"] .uh-form-wrap {
 .yuk {
   position: relative;
   margin: clamp(24px, 4vw, 40px) 0 clamp(40px, 6vw, 72px);
-  height: clamp(240px, 40vw, 520px);
+  height: clamp(230px, 34vw, 440px);
   border-radius: clamp(18px, 2.4vw, 32px);
   overflow: hidden;
   background: #1c0f2e;
@@ -1733,8 +1733,9 @@ html[data-ab-tel-forma="b"] .uh-form-wrap {
 /* «3D yuklanmoqda» — faqat 3D shu qurilmada yuklanayotganda (lib/motion.ts > yuk-wait). */
 .yuk-yukl {
   position: absolute;
+  z-index: 2;
   left: clamp(14px, 2vw, 24px);
-  bottom: clamp(14px, 2vw, 24px);
+  top: clamp(14px, 2vw, 24px);
   display: none;
   padding: 8px 14px 10px;
   border-radius: 999px;
@@ -1765,4 +1766,144 @@ html[data-ab-tel-forma="b"] .uh-form-wrap {
 @keyframes yuk-yukl {
   from { background-position: -60% 0; }
   to { background-position: 160% 0; }
+}
+
+/* Mashina hikoyasi bilan bog'liq qadamlar (lib/motion.ts > yol): data-qadam bo'lsagina.
+   Oldindagi qadamlar xira, joriysi yonadi, o'tganlari belgilanadi; chiziq mashina bilan to'ladi. */
+.uy-sec[data-qadam] .yol-step {
+  opacity: 0.42;
+  filter: saturate(0.35);
+  transition: opacity 0.45s ease, filter 0.45s ease;
+}
+.uy-sec[data-qadam] .yol-step.is-now,
+.uy-sec[data-qadam] .yol-step.is-done {
+  opacity: 1;
+  filter: none;
+}
+.uy-sec[data-qadam] .yol-pic {
+  transition: transform 0.45s ease;
+}
+.uy-sec[data-qadam] .yol-step.is-now .yol-pic {
+  transform: translateY(-8px);
+}
+.uy-sec[data-qadam] .yol-step.is-now .yol-n,
+.uy-sec[data-qadam] .yol-step.is-done .yol-n {
+  display: inline-block;
+  justify-self: start;
+  width: fit-content;
+  min-width: 1.6em;
+  padding: 0 0.45em;
+  border-radius: 999px;
+  text-align: center;
+}
+.uy-sec[data-qadam] .yol-step.is-now .yol-n {
+  background: var(--yellow);
+  color: #1a1130;
+}
+.uy-sec[data-qadam] .yol-step.is-done .yol-n {
+  background: var(--purple);
+  color: #fff;
+}
+.uy-sec[data-qadam] .yol-step.is-done .yol-n::after {
+  content: " ✓";
+}
+.yol-road::after {
+  content: "";
+  position: absolute;
+  inset: 0 -1px;
+  display: none;
+  background: var(--purple);
+  transform-origin: top;
+  transform: scaleY(calc(0.1667 + var(--yol-p, 0) * 0.6667));
+}
+.uy-sec[data-qadam] .yol-road::after {
+  display: block;
+}
+@media (min-width: 900px) {
+  .yol-road::after {
+    inset: -1px 0;
+    transform-origin: left;
+    transform: scaleX(calc(0.1667 + var(--yol-p, 0) * 0.6667));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .uy-sec[data-qadam] .yol-step,
+  .uy-sec[data-qadam] .yol-pic {
+    transition: none;
+  }
+}
+
+/* Sahna ichidagi qadamlar qatori (UyYol > .yuk-q). JS bo'lmasa ham ko'rinadi — oddiy ro'yxat. */
+.yuk-q {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: clamp(10px, 1.6vw, 18px);
+  translate: -50% 0;
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 5px;
+  list-style: none;
+  border-radius: 999px;
+  background: rgba(20, 10, 34, 0.72);
+  backdrop-filter: blur(6px);
+  white-space: nowrap;
+}
+.yuk-q li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px 5px 5px;
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+.yuk-q b {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-size: 13px;
+}
+.yuk-q li.is-now {
+  background: var(--yellow);
+  color: #1a1130;
+}
+.yuk-q li.is-now b {
+  background: #1a1130;
+  color: var(--yellow);
+}
+.yuk-q li.is-done {
+  color: #fff;
+}
+.yuk-q li.is-done b {
+  background: var(--purple);
+  font-size: 0;
+}
+.yuk-q li.is-done b::after {
+  content: "✓";
+  font-size: 14px;
+}
+/* Tor ekranda — faqat joriy qadam nomi, qolganlari raqam. */
+@media (max-width: 640px) {
+  .uy-sec[data-qadam] .yuk-q li:not(.is-now) span {
+    display: none;
+  }
+  .uy-sec[data-qadam] .yuk-q li:not(.is-now) {
+    padding-right: 5px;
+  }
+  .yuk-q li {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .yuk-q li {
+    transition: none;
+  }
 }

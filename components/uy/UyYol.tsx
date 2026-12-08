@@ -60,6 +60,12 @@ export function UyYol() {
             </g>
           </svg>
           <span className="yuk-yukl">3D yuklanmoqda</span>
+          {/* Mashina qaysi qadamda — sahnaning o'zida (pastdagi uch qadam bilan birga yonadi). */}
+          <ol className="yuk-q">
+            <li><b>1</b><span>Tanlaysiz</span></li>
+            <li><b>2</b><span>Pasport va karta</span></li>
+            <li><b>3</b><span>Uyingizga olib boramiz</span></li>
+          </ol>
         </div>
 
         <div className="yol" data-m="">
