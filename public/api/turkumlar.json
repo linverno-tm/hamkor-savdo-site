@@ -1,0 +1,26 @@
+{
+  "_izoh": "Katalog turkum rasmlari (08.12.2026). CRM'da tasdiqlangan rasm bo'lmasa kartochka va mahsulot sahifasida shu rasm chiqadi (namuna belgisi bilan). Moslash: avval category (texnika/mebel/tilla/skuter), keyin tovar nomining skeleti (katalog-crm.php > hs_kc_skeleton: lotin, kichik harf) — so'z boshi 'sozlar' dan biri bilan boshlansa. Tartib muhim: birinchi mos kelgani olinadi. Rasmlar public/turkum/ (render: 3D vitrina modellari, svg: chiziqli ikonka).",
+  "turkumlar": [
+    { "id": "muzlatgich", "kat": "texnika", "sozlar": ["holodil", "muzlat", "sovutkich", "sovitkich", "refriger", "hol "], "rasm": "/turkum/muzlatgich.webp" },
+    { "id": "kir-mashina", "kat": "texnika", "sozlar": ["stiral", "kir yuv", "kir mash", "st m"], "rasm": "/turkum/kir-mashina.webp" },
+    { "id": "televizor", "kat": "texnika", "sozlar": ["televiz", "tv ", "smart tv", "led tv"], "rasm": "/turkum/televizor.webp" },
+    { "id": "konditsioner", "kat": "texnika", "sozlar": ["kondis", "kondits", "konditsion", "split"], "rasm": "/turkum/konditsioner.webp" },
+    { "id": "mikroto-lqin", "kat": "texnika", "sozlar": ["mikrovoln", "mikroto", "svch"], "rasm": "/turkum/mikroto-lqin.webp" },
+    { "id": "telefon", "kat": "texnika", "sozlar": ["smartfon", "smartphone", "telefon", "iphone", "redmi", "poco", "galaxy", "tecno", "infinix", "realme", "honor"], "rasm": "/turkum/telefon.svg" },
+    { "id": "changyutgich", "kat": "texnika", "sozlar": ["pilesos", "changyut", "vacuum"], "rasm": "/turkum/changyutgich.svg" },
+    { "id": "plita", "kat": "texnika", "sozlar": ["plita", "gaz plit", "duhov", "pech"], "rasm": "/turkum/plita.svg" },
+    { "id": "divan", "kat": "mebel", "sozlar": ["divan", "yumshok", "sofa"], "rasm": "/turkum/divan.webp" },
+    { "id": "kreslo", "kat": "mebel", "sozlar": ["kreslo"], "rasm": "/turkum/kreslo.webp" },
+    { "id": "shkaf", "kat": "mebel", "sozlar": ["shkaf", "garderob", "shkaf kupe"], "rasm": "/turkum/shkaf.svg" },
+    { "id": "uzuk", "kat": "tilla", "sozlar": ["uzuk", "kolso", "kolco"], "rasm": "/turkum/uzuk.webp" },
+    { "id": "zanjir", "kat": "tilla", "sozlar": ["zanjir", "sep ", "sepochka"], "rasm": "/turkum/zanjir.webp" },
+    { "id": "sirga", "kat": "tilla", "sozlar": ["sirga", "serg", "bolalar sirga"], "rasm": "/turkum/sirga.svg" },
+    { "id": "skuter", "kat": "skuter", "sozlar": [""], "rasm": "/turkum/skuter.webp" }
+  ],
+  "standart": {
+    "texnika": "/turkum/texnika.svg",
+    "mebel": "/turkum/mebel.svg",
+    "tilla": "/turkum/tilla.svg",
+    "skuter": "/turkum/skuter.webp"
+  }
+}

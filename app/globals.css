@@ -1666,7 +1666,9 @@ footer a:not(.btn) {
   border: 1px solid var(--line);
   overflow: hidden;
 }
-.tv-rasm img { width: 100%; height: 100%; object-fit: contain; padding: 24px; }
+/* Rasm qutiga mutlaq joylanadi: kvadrat (turkum namunasi) yoki tik rasm ham 4:3 qutidan chiqmasin. */
+.tv-rasm { position: relative; }
+.tv-rasm img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 24px; }
 .tv-belgi.hidden { display: none; }
 .btn.tv-kichik { gap: 6px; min-width: 0; min-height: 44px; padding: 0 8px; font-size: 0.875rem; white-space: nowrap; }
 
@@ -1860,6 +1862,66 @@ footer a:not(.btn) {
     @keyframes ft-chiroq {
       from { fill-opacity: 0; filter: none; }
       to { fill-opacity: 0.9; filter: drop-shadow(0 0 6px rgb(223 208 31 / 0.6)); }
+    }
+  }
+}
+
+/* ================= Katalog: turkum namuna rasmi (08.12.2026) ================= */
+/* CRM'da rasm tasdiqlanmagan tovar — turkum namunasi (public/turkum). Yengil harakat: ekranga kirganda ozgina
+   ko'tarilib to'g'rilanadi, hoverda qiyshayib ko'tariladi. Faqat transform; kamaytirilgan harakat va saqlash
+   rejimida qotib turadi. */
+.kt-turkum {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 55% at 50% 58%, rgb(122 79 176 / 0.12), transparent 70%),
+    var(--purple-50);
+}
+.kt-turkum img {
+  width: 62%;
+  height: 78%;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 14px rgb(47 24 72 / 0.22));
+}
+.kt-turkum img[src$=".svg"] { width: 44%; height: 58%; filter: none; opacity: 0.85; }
+.kt-tilla .kt-turkum { background: radial-gradient(60% 55% at 50% 58%, rgb(223 208 31 / 0.14), transparent 70%), #f2f2f2; }
+.kt-namuna {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.85);
+  color: var(--ink-3);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  pointer-events: none;
+}
+.kt-namuna.hidden { display: none; }
+.tv-rasm--namunali { position: relative; }
+[data-theme="dark"] .kt-turkum { background: rgb(167 125 235 / 0.1); }
+[data-theme="dark"] .kt-turkum img[src$=".svg"] { filter: invert(1) hue-rotate(180deg) brightness(1.4); }
+[data-theme="dark"] .kt-namuna { background: rgb(26 17 48 / 0.75); color: var(--ink-2); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-lite]) .kt-turkum img {
+    transition: transform 520ms var(--spring);
+  }
+  @media (hover: hover) {
+    html:not([data-lite]) .card:hover .kt-turkum img { transform: translateY(-6px) rotate(-3deg) scale(1.04); }
+  }
+  @supports (animation-timeline: view()) {
+    html:not([data-lite]) .kt-turkum img {
+      animation: kt-kir linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+    @keyframes kt-kir {
+      from { translate: 0 14px; rotate: -4deg; opacity: 0.4; }
+      to { translate: 0 0; rotate: 0deg; opacity: 1; }
     }
   }
 }

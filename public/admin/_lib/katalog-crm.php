@@ -449,6 +449,33 @@ function hs_kc_media($id = null)
     return $out;
 }
 
+/**
+ * Turkum rasmi (08.12.2026): CRM'da tasdiqlangan rasm yo'q tovar uchun — o'z turkumining namuna rasmi.
+ * Xarita: public/api/turkumlar.json (category + nom skeletining so'z boshi). Qaytaradi: [turkum id, rasm yo'li].
+ */
+function hs_kc_turkum($it)
+{
+    if (!array_key_exists('hs_kc_turkumlar', $GLOBALS)) {
+        $f = __DIR__ . '/../../api/turkumlar.json';
+        $d = is_file($f) ? json_decode((string) file_get_contents($f), true) : null;
+        $GLOBALS['hs_kc_turkumlar'] = is_array($d) ? $d : array('turkumlar' => array(), 'standart' => array());
+    }
+    $map = $GLOBALS['hs_kc_turkumlar'];
+    $hay = isset($it['k']) ? $it['k'] : ' ' . hs_kc_skeleton($it['name'] . ' ' . $it['brand']) . ' ';
+    foreach ($map['turkumlar'] as $t) {
+        if ($t['kat'] !== $it['category']) {
+            continue;
+        }
+        foreach ($t['sozlar'] as $w) {
+            if ($w === '' || strpos($hay, ' ' . $w) !== false) {
+                return array($t['id'], $t['rasm']);
+            }
+        }
+    }
+    $std = isset($map['standart'][$it['category']]) ? $map['standart'][$it['category']] : '/katalog-rasmsiz.svg';
+    return array($it['category'], $std);
+}
+
 /** Mahsulot saytda qanday ko'rinadi (brauzerga ketadigan yagona shakl). */
 function hs_kc_public_item($it)
 {
@@ -468,6 +495,9 @@ function hs_kc_public_item($it)
         'places' => $places,
         'branches' => $it['branches'],
         'image2' => isset(hs_kc_media($it['id'])['foto2']) ? hs_kc_media($it['id'])['foto2'] : null,
+        // Haqiqiy rasm yo'q bo'lsa kartochka shuni ko'rsatadi (namuna belgisi bilan). Rasm CRM'da tasdiqlansa —
+        // `image` to'ladi va turkum rasmi avtomatik chiqmay qoladi.
+        'turkum' => array_combine(array('id', 'rasm'), hs_kc_turkum($it)),
     );
 }
 

@@ -76,7 +76,7 @@ export default function Page() {
                 rasmga «uchib o'tish» — View Transitions (#5, app/globals.css). */}
             <div className="tv-galereya">
               <div className="tv-slaydlar">
-                <div id="g-foto" className="tv-slayd tv-rasm">
+                <div id="g-foto" className="tv-slayd tv-rasm tv-rasm--namunali">
                   <img
                     src={T("IMG")}
                     width={640}
@@ -86,6 +86,8 @@ export default function Page() {
                     fetchPriority="high"
                     style={{ viewTransitionName: `tv-${T("ID")}` }}
                   />
+                  {/* Haqiqiy surat bo'lmasa — turkum namunasi ekanligi (mahsulot.php > HSXNAMUNACXSH). */}
+                  <span className={`kt-namuna ${T("NAMUNAC")}`}>Namuna · surati tez orada</span>
                 </div>
                 <div id="g-foto2" className={`tv-slayd tv-rasm ${T("FOTO2C")}`}>
                   <img src={T("FOTO2")} width={640} height={480} alt={T("NOM")} loading="lazy" decoding="async" />

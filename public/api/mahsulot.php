@@ -112,8 +112,8 @@ function hs_mp_render($it, $tpl, $updatedAt, $videoFile)
     $cat = $it['category'];
     $nom = hs_mp_qiymat($it['name']);
     $joy = hs_mp_qiymat(implode(', ', $pub['places']));
-    // Rasmi yo'q tovar — neytral belgi (do'kon surati tovar rasmi bo'lib ko'rinmasin); JSON-LD da rasm bo'lmaydi.
-    $img = $pub['image'] ?: '/katalog-rasmsiz.svg';
+    // Rasmi yo'q tovar — turkum namunasi (public/api/turkumlar.json), «namuna» belgisi bilan; JSON-LD da rasm bo'lmaydi.
+    $img = $pub['image'] ?: $pub['turkum']['rasm'];
     list($tur, $g) = hs_kc_tilla($it['name']);
     $isTilla = $cat === 'tilla';
     $isTel = $cat === 'texnika' && preg_match('/smartfon|smartphone|telefon|iphone|redmi|poco|galaxy [asmz]\d|honor \d|tecno|infinix|realme/iu', $it['name']);
@@ -136,6 +136,7 @@ function hs_mp_render($it, $tpl, $updatedAt, $videoFile)
         'HSXCATXSH' => $cat,
         'HSXBRANDXSH' => $it['brand'] ? ' · ' . hs_mp_qiymat($it['brand']) : '',
         'HSXIMGXSH' => hs_mp_qiymat($img),
+        'HSXNAMUNACXSH' => $pub['image'] ? 'hidden' : '',
         'HSXJOYXSH' => $joy !== '' ? $joy : "qo'ng'iroqda aytamiz",
         'HSXSANAXSH' => $sana,
         'HSXBRXSH' => implode(',', $it['branches']),
