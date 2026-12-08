@@ -1857,3 +1857,62 @@ html[data-ab-tel-forma="b"] .uh-form-wrap {
 
 /* #4: «Ishonch» ekranidagi yagona harakat — skroll bilan yorishadigan matn. */
 .ish-scrub { max-width: 36ch; margin: -12px 0 32px; font-size: clamp(1.25rem, 2.4vw, 1.85rem); line-height: 1.35; color: var(--ink); }
+
+/* ================= 08.12 vanta.supply tadqiqoti — bosh qism ================= */
+
+/* #3 bosh qismda brend rangida juda sekin suzuvchi fon — saytda faqat shu joyda. Faqat transform (kompozitor),
+   45 s. Kamaytirilgan harakat va saqlash rejimida qotib turadi. */
+.uh::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(34% 30% at 28% 38%, rgb(122 79 176 / 0.38), transparent 70%),
+    radial-gradient(26% 24% at 72% 66%, rgb(223 208 31 / 0.07), transparent 70%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-lite]) .uh::before {
+    animation: uh-suz 45s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+  @keyframes uh-suz {
+    from { transform: translate3d(-4%, -3%, 0) rotate(0deg); }
+    to { transform: translate3d(5%, 4%, 0) rotate(8deg); }
+  }
+}
+
+/* #1 kesma mahsulotlar (data/kesmalar.ts): pastdan ko'tariladi (prujina), keyin sekin suzadi. Bu bosh sahifadagi
+   ikkita kuchli harakatdan biri (ikkinchisi — kir mashina sahnasi). */
+.uh-kesma { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.uh-k { position: absolute; width: clamp(96px, 26%, 200px); height: auto; filter: drop-shadow(0 16px 20px rgb(0 0 0 / 0.4)); }
+/* Uy (tomli oyna) atrofida: chap — tom yonbag'rida, o'ng — devor yonida, past — eshik oldida. */
+.uh-k--tl { left: -14%; top: 30%; }
+.uh-k--tr { right: -10%; top: 26%; }
+.uh-k--bl { left: -10%; bottom: -8%; }
+.uh-k--br { right: 26%; bottom: -12%; }
+@media (max-width: 639px) {
+  /* Telefonda uy atrofida joy yo'q: ikkitasi, tom ustidagi bo'sh joyda va pastki burchakda; ekrandan chiqmaydi. */
+  .uh-k { width: 23%; }
+  .uh-k--tl,
+  .uh-k--br { display: none; }
+  .uh-k--tr { right: 2%; top: -14%; }
+  .uh-k--bl { left: 1%; bottom: -12%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-lite]) .uh-k {
+    animation:
+      uh-k-kotar 900ms var(--spring) both,
+      uh-k-suz 7s ease-in-out infinite alternate;
+    animation-delay: calc(300ms + var(--i) * 140ms), calc(1200ms + var(--i) * 140ms);
+  }
+  @keyframes uh-k-kotar {
+    from { transform: translateY(60px) scale(0.92); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+  @keyframes uh-k-suz {
+    from { translate: 0 0; rotate: -1.5deg; }
+    to { translate: 0 -10px; rotate: 1.5deg; }
+  }
+}

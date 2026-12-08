@@ -2,6 +2,7 @@ import { site } from "@/data/site";
 import { UyTezForma } from "@/components/uy/UyTezForma";
 import { Yukl } from "@/components/ui/Yukl";
 import { lqipStyle } from "@/lib/lqip";
+import { KESMALAR } from "@/data/kesmalar";
 
 /**
  * Bosh qism — g'oya: «Uyingizga hozir — to'lov keyin».
@@ -69,6 +70,24 @@ export function UyHero() {
             <span>+ karta</span>
           </span>
           <figcaption className="sr-only">Mahsulot birinchi kundanoq uyingizda.</figcaption>
+          {/* Do'kon suratlaridan kesma mahsulotlar — pastdan ko'tarilib, sekin suzadi (data/kesmalar.ts; bo'sh — yo'q). */}
+          {KESMALAR.length ? (
+            <span className="uh-kesma" aria-hidden="true">
+              {KESMALAR.map((k, i) => (
+                <img
+                  key={k.src}
+                  src={k.src}
+                  width={k.w}
+                  height={k.h}
+                  alt=""
+                  decoding="async"
+                  fetchPriority="low"
+                  className={`uh-k uh-k--${k.joy}`}
+                  style={{ ["--i" as string]: i }}
+                />
+              ))}
+            </span>
+          ) : null}
         </figure>
 
         <ul className="uh-facts" aria-label="Asosiy shartlar">

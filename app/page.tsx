@@ -17,6 +17,7 @@ import { UyIshonch } from "@/components/uy/UyIshonch";
 import { UySoz } from "@/components/uy/UySoz";
 import { UyBolimlar } from "@/components/uy/UyBolimlar";
 import { KirSahna } from "@/components/sections/KirSahna";
+import { UyTarix } from "@/components/uy/UyTarix";
 import "./uy.css";
 
 /** "8:00–18:00" -> {opens:"08:00", closes:"18:00"} — schema.org soat qatori uchun. */
@@ -122,6 +123,7 @@ export default function Home() {
         <Promotions />
         <Catalog />
         <UyFiliallar />
+        <UyTarix />
         <UyIshonch />
         <LeadForm />
         <Faq />
