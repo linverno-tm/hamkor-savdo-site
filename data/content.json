@@ -12,7 +12,8 @@
     "freeDeliveryArea": "Andijon viloyati",
     "deliveryArea": "O'zbekiston bo'ylab",
     "warrantyMonths": null,
-    "yearFounded": null
+    "yearFounded": null,
+    "deliveryDays": 0
   },
   "texts": {
     "heroLead": "Texnika, tilla, mebel va skuterlar — {mahsulot} mahsulot bir do'konda. **{oy} oygacha muddatli to'lov** imkoniyati.",

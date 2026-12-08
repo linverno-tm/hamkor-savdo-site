@@ -35,7 +35,6 @@ export function GET() {
     `- [Tumanlarga yetkazish](${absolute("/yetkazish")}): ${tumanlar.map((t) => t.nom).join(", ")}`,
     `- [To'yga: uzuk, kelin seti, sep](${absolute("/toy")})`,
     `- [Uzuk o'lchamini aniqlash](${absolute("/uzuk-olchami")})`,
-    `- [Eskisini topshirish (trade-in)](${absolute("/trade-in")})`,
     "",
     "## Optional",
     "",

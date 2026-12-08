@@ -3,6 +3,7 @@ import { site } from "@/data/site";
 import { Sahifa, Blok, sahifaMeta } from "@/components/sections/Sahifa";
 import { Muddatlar, XizmatlarRoyxati, SorovTugma } from "@/components/sections/Xizmat";
 import { TovarSorovOyna } from "@/components/sections/TovarSorov";
+import { TRADE_IN } from "@/data/xizmatlar";
 
 const M = site.facts.installmentMonthsMax;
 
@@ -40,6 +41,7 @@ export default function Page() {
           va kartochkadagi «Do&apos;konda ko&apos;rish uchun band qilish» tugmasini bosing.
         </p>
       </Blok>
+      {TRADE_IN ? (
       <Blok id="trade-in" title="Eskisini topshirish">
         <p>
           Eski telefon yoki tillangizni olib keling — baholab, yangisining hisobiga o&apos;tkazamiz.{" "}
@@ -49,6 +51,7 @@ export default function Page() {
         </p>
         <SorovTugma turi="trade-in">Baholashga ariza qoldirish</SorovTugma>
       </Blok>
+      ) : null}
       <TovarSorovOyna />
     </Sahifa>
   );

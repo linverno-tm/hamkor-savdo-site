@@ -35,7 +35,6 @@ export const extraNav: NavItem[] = [
   { href: "/uzuk-olchami", label: "Uzuk o'lchami" },
   { href: "/xizmatlar", label: "Yetkazish va o'rnatish" },
   { href: "/yetkazish", label: "Tumanlarga yetkazish" },
-  { href: "/trade-in", label: "Eskisini topshirish" },
 ];
 
 /** Tekis ro'yxat — footer va boshqa joylar uchun. */

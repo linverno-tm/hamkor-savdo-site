@@ -33,8 +33,7 @@ Bu ro'yxat — CRM'da nima kerakligi. CRM kodi faqat o'qildi, hech narsa o'zgart
 
 1–3. Javob berildi (08.12): «12 oygacha, ustama yozmaymiz, penya yo'q». Muddat — 12 oygacha (o'zgarmadi),
    ustama foizi saytda yozilmaydi (`texts.installmentMarkup` bo'sh), `texts.installmentLate` — «Penya yo'q».
-4. Muddatidan oldin to'lasa ustama kamayadimi? — `texts.installmentEarly`.
-5. Andijon viloyatida yetkazish necha kunda (shu kuni / ertaga)? — `settings.deliveryDays`.
-6. Trade-in: eski telefon va tillani haqiqatan qabul qilasizmi? Sayt hozir «baholab, yangisining hisobiga o'tkazamiz» deydi.
-7. IMEI: hamma sotiladigan telefonlar ro'yxatdan o'tganmi? Sayt telefon kartochkasida «IMEI ro'yxatdan o'tgan» deydi.
-8. Video sharh: Telegram kanalidagi reels'lar qaysi tovarga tegishli — `public/api/videolar.json` ga `{"tovar_id": "https://t.me/hamkorsavdouz/123"}`.
+4–7. Javob berildi (08.12): muddatidan oldin to'lasa ustama kamaymaydi (saytda bu mavzu tilga olinmaydi);
+   Andijon viloyatida yetkazish o'sha kuni (`settings.deliveryDays = 0`, soat chegarasi yozilmaydi);
+   trade-in — aniq emas, yashirildi (`data/xizmatlar.ts > TRADE_IN`, sahifa `app/_trade-in`); IMEI — ha, belgi yoqilgan.
+8. Video sharh: Telegram kanalidagi reels'lar qaysi tovarga tegishli — `public/api/tovar-media.json` ga `"tg"`.

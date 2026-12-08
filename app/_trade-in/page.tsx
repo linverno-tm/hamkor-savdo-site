@@ -1,3 +1,5 @@
+/* YASHIRIN (egasi 08.12: «aniq emas»): papka app/_trade-in — Next uni sahifa qilmaydi. Qaytarish: papkani
+   app/trade-in ga qaytarib, data/xizmatlar.ts > TRADE_IN = true, menyu (data/navigation.ts), sitemap, llms.txt. */
 import Link from "next/link";
 import { site } from "@/data/site";
 import { branches } from "@/data/branches";

@@ -11,11 +11,18 @@ import { content } from "@/lib/content";
  *   - do'konda yo'q mahsulot ham muddatli to'lovga rasmiylashtiriladi.
  * Narx, ustama foizi, penya — YO'Q (egasining qarori, 07.12.2026).
  *
- * Yetkazish kuni (`settings.deliveryDays`) egasi aytmaguncha bo'sh: unda «kunini qo'ng'iroqda
- * kelishamiz» deb yoziladi, o'ylab topilgan «ertaga» yozilmaydi.
+ * Yetkazish kuni (`settings.deliveryDays`): egasi 08.12 — Andijon viloyatida o'sha kunning o'zida (0).
+ * Kechki buyurtma uchun soat chegarasi aytilmagan — to'qilmaydi, faqat «o'sha kuni».
  */
 
 const s = content.settings;
+
+/**
+ * Trade-in (eskisini topshirish) — egasi 08.12: «aniq emas». Yashirin: /trade-in sahifasi (app/_trade-in — Next
+ * uni yo'nalish qilmaydi), xizmatlar ro'yxati, menyu, sitemap va llms.txt. Kod o'chirilmagan: egasi tasdiqlasa
+ * shu bayroqni `true` qilib, papkani app/trade-in ga qaytarish kifoya.
+ */
+export const TRADE_IN = false;
 const M = site.facts.installmentMonthsMax;
 const FREE = site.freeDeliveryArea;
 
@@ -32,8 +39,8 @@ export interface Xizmat {
   cats?: ("texnika" | "mebel" | "tilla" | "skuter")[];
 }
 
-export const xizmatlar: Xizmat[] = [
-  { id: "yetkazish", title: "Yetkazib berish", text: `${FREE} bo'ylab uyingizgacha olib boramiz.`, tag: "Bepul" },
+const hammasi: Xizmat[] = [
+  { id: "yetkazish", title: "Yetkazib berish", text: `${FREE} bo'ylab uyingizgacha — o'sha kuni olib boramiz.`, tag: "Bepul" },
   { id: "ornatish", title: "O'rnatish", text: "Texnikani joyiga qo'yib, ulab beramiz.", tag: "Bepul", cats: ["texnika"] },
   { id: "yigish", title: "Mebelni yig'ish", text: "Mebelni uyingizda yig'ib, joyiga o'rnatamiz.", tag: "Bepul", cats: ["mebel"] },
   { id: "viloyat", title: "Boshqa viloyatga yetkazish", text: "O'zbekiston bo'ylab yetkazamiz.", tag: "Shartlari qo'ng'iroqda" },
@@ -41,6 +48,8 @@ export const xizmatlar: Xizmat[] = [
   { id: "band", title: "Do'konda ko'rish uchun band qilish", text: "Tanlagan tovaringizni filialda tayyorlab qo'yamiz.", tag: "Bepul", cats: ["tilla", "mebel"] },
   { id: "tradein", title: "Eskisini topshirish (trade-in)", text: "Eski telefon yoki tillani baholab, yangisining hisobiga o'tkazamiz.", tag: "Baholash bepul", cats: ["texnika", "tilla"] },
 ];
+
+export const xizmatlar: Xizmat[] = hammasi.filter((x) => TRADE_IN || x.id !== "tradein");
 
 export const xizmatlarFor = (cat: string) => xizmatlar.filter((x) => !x.cats || x.cats.includes(cat as never));
 

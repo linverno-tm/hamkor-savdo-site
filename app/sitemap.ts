@@ -62,7 +62,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       alternates: withUzKr("/katalog"),
     },
     /* Xizmat sahifalari (07.12.2026). */
-    ...["/xizmatlar", "/toy", "/uzuk-olchami", "/trade-in", "/yetkazish"].map((p) => ({
+    ...["/xizmatlar", "/toy", "/uzuk-olchami", "/yetkazish"].map((p) => ({
       url: absolute(p),
       changeFrequency: "monthly" as const,
       priority: 0.6,

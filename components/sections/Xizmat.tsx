@@ -53,12 +53,15 @@ export function Muddatlar({ codes: kodlar }: { codes?: string[] | string }) {
   // statik HTML hamma filialni ko'rsatadi; gidratatsiya mos kelsin).
   const tanlangan = now && codes?.length ? branches.filter((b) => codes.includes(b.id)) : [];
   const list = tanlangan.length ? tanlangan : branches;
+  // 0 — o'sha kuni (egasi 08.12). Soat chegarasi aytilmagan, shuning uchun «bugun» emas, «o'sha kuni».
   const yetkazish =
     deliveryDays === null
       ? "kunini qo'ng'iroqda kelishamiz"
-      : now
-        ? `${deliveryDays === 0 ? "bugun" : sana(new Date(now.getTime() + deliveryDays * 86400000))} dan`
-        : `${deliveryDays} kunda`;
+      : deliveryDays === 0
+        ? "buyurtma kunining o'zida"
+        : now
+          ? `${sana(new Date(now.getTime() + deliveryDays * 86400000))} dan`
+          : `${deliveryDays} kunda`;
   return (
     <dl className="tv-muddatlar">
       {list.map((b) => (
