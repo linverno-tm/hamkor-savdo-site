@@ -452,6 +452,29 @@ export function mountVitrina(root) {
   let vel = 0;
   let dragging = false;
   let fade = 1;
+  /* Kursor tomonga ozgina burilish (vanta.supply #2): sichqoncha vitrina ustida bo'lsa, model unga qarab ±14°
+     (yon) va ±4° (tepa-past) buriladi, lerp bilan. Barmoq bilan emas (u surish), kamaytirilgan harakatda yo'q. */
+  let tx = 0;
+  let ty = 0;
+  let lx = 0;
+  let ly = 0;
+  if (fine && !reduce) {
+    root.addEventListener(
+      "pointermove",
+      (e) => {
+        if (e.pointerType !== "mouse") return;
+        const r = stage.getBoundingClientRect();
+        tx = MathUtils.clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1, 1);
+        ty = MathUtils.clamp(((e.clientY - r.top) / r.height) * 2 - 1, -1, 1);
+        play();
+      },
+      { passive: true },
+    );
+    root.addEventListener("pointerleave", () => {
+      tx = 0;
+      ty = 0;
+    });
+  }
 
   function size() {
     const w = stage.clientWidth || 1;
@@ -544,7 +567,10 @@ export function mountVitrina(root) {
       fade = Math.min(1, fade + dt * 3.5);
       const e = 1 - Math.pow(1 - fade, 3);
       const spin = current.node.children[0];
-      spin.rotation.y = yaw + swing;
+      lx += (tx * 0.24 - lx) * 0.06;
+      ly += (ty * 0.07 - ly) * 0.06;
+      spin.rotation.y = yaw + swing + lx;
+      current.node.rotation.x = ly;
       spin.scale.setScalar(spin.userData.s0 * (0.9 + 0.1 * e));
     }
     renderer.render(scene, camera);
