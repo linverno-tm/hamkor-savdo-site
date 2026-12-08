@@ -476,10 +476,13 @@ export function TurRasm({
   name,
   category,
   className,
+  nomsiz,
 }: {
   name: string;
   category: string;
   className?: string;
+  /** Tur nomi kartaning o'z yorlig'ida bo'lsa, chizma ostida takrorlanmaydi. */
+  nomsiz?: boolean;
 }) {
   const tur = tovarTuri(name, category);
   return (
@@ -498,7 +501,7 @@ export function TurRasm({
       >
         {G[tur]}
       </svg>
-      <span className="text-sm leading-snug text-on-purple-2">{TUR_NOMI[tur]}</span>
+      {nomsiz ? null : <span className="text-sm leading-snug text-on-purple-2">{TUR_NOMI[tur]}</span>}
       {/* Haqiqiy surat emasligi (egasi 08.12): CRM'da rasm tasdiqlansa karta o'zi haqiqiy rasmni ko'rsatadi. */}
       <span className="tr-namuna">Namuna · surati tez orada</span>
     </span>

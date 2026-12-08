@@ -198,7 +198,7 @@ export function TopicPage({ topic, lang }: { topic: Topic; lang: Lang }) {
 
         {/* ---- katalogdan: shu yo'nalishning hozir do'konda bor mahsulotlari (CRM; bo'lmasa chiqmaydi) ---- */}
         {lang === "uz" && (topic.id === "texnika" || topic.id === "mebel" || topic.id === "tilla" || topic.id === "skuter") ? (
-          <CrmTanlov cat={topic.id} title={`${t.kicker}: do'konda bor`} />
+          <CrmTanlov cat={topic.id} title={topic.id === "skuter" ? "Skuter va velosipedlar: do'konda bor" : `${t.kicker}: do'konda bor`} />
         ) : null}
 
         {/* ---- 3D vitrina: shu yo'nalishning real 3D modellari ---- */}

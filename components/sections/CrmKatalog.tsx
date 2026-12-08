@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { branches } from "@/data/branches";
 import { site } from "@/data/site";
 import { TurRasm } from "@/components/ui/TurRasm";
+import { tovarTuri, TUR_NOMI } from "@/lib/tovar-turi";
 import { Yukl } from "@/components/ui/Yukl";
 import { muddatliBelgi } from "@/data/xizmatlar";
 import { TovarSorovOyna, sorovOch } from "@/components/sections/TovarSorov";
@@ -144,12 +145,13 @@ function KatalogCard({ p, vt = true }: { p: Item; vt?: boolean }) {
             ) : null}
           </span>
         ) : (
-          <TurRasm className="aspect-[4/3]" name={p.name} category={p.category} />
+          <TurRasm className="aspect-[4/3]" name={p.name} category={p.category} nomsiz={p.category === "skuter"} />
         )}
       </a>
       <div className="flex flex-1 flex-col p-5">
         <span className="text-xs font-semibold uppercase tracking-wider text-ink-3">
-          {LABEL[p.category]}
+          {/* CRM «skuter» turkumida velosipedlar ham bor (egasi 08.12): yorliq nomdan aniqlangan tur. */}
+          {p.category === "skuter" ? TUR_NOMI[tovarTuri(p.name, p.category)] : LABEL[p.category]}
           {p.brand ? ` · ${p.brand}` : ""}
         </span>
         <h3 className="mt-1 line-clamp-3 font-semibold leading-snug text-ink">
