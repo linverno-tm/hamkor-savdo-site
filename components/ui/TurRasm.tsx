@@ -363,17 +363,28 @@ const G: Record<Tur, ReactNode> = {
   ),
   velosiped: (
     <>
-      {[44, 116].map((cx) => (
+      {/* Orqa g'ildirak chapda, old g'ildirak va rul o'ngda — o'ngga ketyapti (tezlik chiziqlari ortida). */}
+      {[42, 118].map((cx) => (
         <g key={cx} className="a-spin">
           <circle cx={cx} cy="80" r="22" />
-          <path d={`M${cx - 22} 80h44M${cx} 58v44M${cx - 15} 65l30 30M${cx + 15} 65l-30 30`} strokeWidth="1.5" strokeOpacity=".5" />
+          <path d={`M${cx - 22} 80h44M${cx} 58v44M${cx - 15} 65l30 30M${cx + 15} 65l-30 30`} strokeWidth="1.5" strokeOpacity=".45" />
+          <circle cx={cx} cy="80" r="2.5" />
         </g>
       ))}
-      <path d="M44 80 70 50h34l12 30M70 50l12 30 22-30M82 80H44" />
-      <path d="M62 44h16M104 50l-4-12h10" />
-      <circle className="y" cx="82" cy="80" r="4.5" stroke="none" />
+      {/* Rama: orqa vilka, egar trubasi, yuqori va pastki truba, old vilka. */}
+      <path d="M42 80 66 48 76 82ZM66 48l40-2M76 82l33-30M106 44l12 36" />
+      {/* Egar. */}
+      <path d="M66 48l-3-10" />
+      <path d="M53 37q9-4 20 0" strokeWidth="5" />
+      {/* Rul: ustun, oldinga egilgan dasta. */}
+      <path d="M106 44l-2-11" />
+      <path d="M97 33h10q6 0 7 6" />
+      {/* Yulduzcha va pedal. */}
+      <circle className="yl" cx="76" cy="82" r="6" strokeWidth="2.5" />
+      <path d="M76 82l7 10" strokeWidth="2.5" />
+      <rect className="y" x="79" y="91" width="9" height="4" rx="1.5" stroke="none" />
       <g className="a-speed yl" strokeWidth="2.5">
-        <path d="M6 66h12M2 76h12M8 86h10" />
+        <path d="M4 68h12M0 78h12M6 88h10" />
       </g>
     </>
   ),
