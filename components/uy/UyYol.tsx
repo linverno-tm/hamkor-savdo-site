@@ -59,6 +59,7 @@ export function UyYol() {
               </g>
             </g>
           </svg>
+          <span className="yuk-yukl">3D yuklanmoqda</span>
         </div>
 
         <div className="yol" data-m="">

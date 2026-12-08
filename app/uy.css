@@ -1730,3 +1730,39 @@ html[data-ab-tel-forma="b"] .uh-form-wrap {
     opacity: 0;
   }
 }
+/* «3D yuklanmoqda» — faqat 3D shu qurilmada yuklanayotganda (lib/motion.ts > yuk-wait). */
+.yuk-yukl {
+  position: absolute;
+  left: clamp(14px, 2vw, 24px);
+  bottom: clamp(14px, 2vw, 24px);
+  display: none;
+  padding: 8px 14px 10px;
+  border-radius: 999px;
+  background: rgba(28, 15, 46, 0.72);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+}
+.yuk.yuk-wait:not(.is-3d) .yuk-yukl {
+  display: block;
+}
+.yuk-yukl::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 5px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--yellow), transparent) 0 0 / 40% 100% no-repeat;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yuk-yukl::after {
+    animation: yuk-yukl 1.2s linear infinite;
+  }
+}
+@keyframes yuk-yukl {
+  from { background-position: -60% 0; }
+  to { background-position: 160% 0; }
+}

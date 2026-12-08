@@ -61,7 +61,13 @@ function h3d(){
   var lite=c.saveData||/(^|-)2g/.test(c.effectiveType||'');
   if(lite&&!d.querySelector('[data-3d]'))return;
   window.__h3dHero=!(lite||mem<3||cores<4||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches));
-  var go=function(){var s=d.createElement('script');s.type='module';s.src='${H3D_SRC}';d.head.appendChild(s);};
+  /* Yuk mashinasi (UyYol): 3D shu qurilmada yuklanadigan bo'lsa — chizma ustida «3D yuklanmoqda»
+     belgisi (3D tayyor bo'lganda .is-3d uni yashiradi; yuklanmasa 25 s da o'zi ketadi). */
+  var wait=window.__h3dHero?d.querySelectorAll('[data-yuk3d]'):[];
+  var unwait=function(){for(var i=0;i<wait.length;i++)wait[i].classList.remove('yuk-wait');};
+  for(var i=0;i<wait.length;i++)wait[i].classList.add('yuk-wait');
+  if(wait.length)setTimeout(unwait,25000);
+  var go=function(){var s=d.createElement('script');s.type='module';s.src='${H3D_SRC}';s.onerror=unwait;d.head.appendChild(s);};
   /* load'dan 3 s keyin: statik sahifada load ~0,3 s da keladi, 165 KB yadro darhol so'ralsa
      PSI uni LCP zanjiriga qo'shadi (28.10: matn LCP 2,9–3,5 s, «render delay» 2,5 s). */
   var idle=function(){setTimeout(function(){(window.requestIdleCallback||function(f){setTimeout(f,600);})(go,{timeout:2500});},3000);};
