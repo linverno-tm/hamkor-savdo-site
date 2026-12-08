@@ -38,6 +38,14 @@ export function Footer() {
 
   return (
     <footer className="site-footer relative overflow-hidden text-white">
+      {/* Kichik detal (vanta.supply #4): footer ko'ringanda uy derazasida chiroq yonadi — saytning «uy» metaforasi.
+          Faqat CSS (app/globals.css > .ft-uy), bezak. */}
+      <svg className="ft-uy" viewBox="0 0 64 56" width="64" height="56" aria-hidden="true">
+        <path className="ft-uy-tom" d="M6 26 32 6l26 20" />
+        <path className="ft-uy-devor" d="M12 22v30h40V22" />
+        <rect className="ft-uy-deraza" x="24" y="28" width="16" height="14" rx="1.5" />
+        <path className="ft-uy-ramka" d="M32 28v14M24 35h16" />
+      </svg>
       <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
         {/* Savol qatori */}
         <div className="flex flex-col items-start justify-between gap-6 border-b border-white/10 py-12 md:flex-row md:items-center">

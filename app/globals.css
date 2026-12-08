@@ -1793,3 +1793,73 @@ footer a:not(.btn) {
 .tv-eskiz a:hover { border-color: var(--purple); color: var(--purple); }
 .tv-eskiz.hidden,
 .tv-eskiz a.hidden { display: none; }
+
+/* ================= 08.12 vanta.supply tadqiqoti ================= */
+
+/* #4 tugmalar: yumshoq prujina (CSS linear() — kutubxonasiz). Kursor kelganda 2px ko'tariladi, bosilganda
+   siqiladi va qaytib «sakraydi». Qo'llamagan brauzerda — oddiy ease. Kamaytirilgan harakatda — transform yo'q. */
+:root {
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --spring: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%,
+      1.159, 1.163 27.6%, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%,
+      0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn {
+    transition:
+      background-color var(--dur-1) var(--ease),
+      color var(--dur-1) var(--ease),
+      border-color var(--dur-1) var(--ease),
+      box-shadow var(--dur-2) var(--ease),
+      transform 520ms var(--spring);
+  }
+  .btn:active {
+    transform: scale(0.95);
+    transition-duration: 90ms;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .btn:hover {
+    transform: translateY(-2px);
+  }
+  .btn:active {
+    transform: translateY(0) scale(0.95);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn:active { transform: none; }
+}
+
+/* #4 footer oldidagi detal: uy derazasida chiroq yonadi (footer ekranga kirganda; CSS view timeline). */
+.ft-uy {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  translate: -50% 0;
+  width: 48px;
+  height: auto;
+  fill: none;
+  stroke: rgb(255 255 255 / 0.35);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.ft-uy-deraza { fill: var(--yellow); fill-opacity: 0.9; filter: drop-shadow(0 0 6px rgb(223 208 31 / 0.6)); }
+.ft-uy-ramka { stroke: rgb(26 17 48 / 0.5); stroke-width: 1.5; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ft-uy-deraza {
+      animation: ft-chiroq linear both;
+      animation-timeline: view();
+      animation-range: entry 40% entry 100%;
+    }
+    @keyframes ft-chiroq {
+      from { fill-opacity: 0; filter: none; }
+      to { fill-opacity: 0.9; filter: drop-shadow(0 0 6px rgb(223 208 31 / 0.6)); }
+    }
+  }
+}
