@@ -1940,7 +1940,7 @@ footer a:not(.btn) {
 .tr-namuna {
   position: absolute;
   left: 10px;
-  bottom: 8px;
+  top: 8px;
   padding: 2px 8px;
   border-radius: 999px;
   background: rgb(255 255 255 / 0.14);
