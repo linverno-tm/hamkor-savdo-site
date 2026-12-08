@@ -83,7 +83,7 @@ export function UyHero() {
                   decoding="async"
                   fetchPriority="low"
                   className={`uh-k uh-k--${k.joy}`}
-                  style={{ ["--i" as string]: i }}
+                  style={{ ["--i" as string]: i, ["--en" as string]: `${k.en}%` }}
                 />
               ))}
             </span>

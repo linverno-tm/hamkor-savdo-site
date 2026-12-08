@@ -1886,18 +1886,18 @@ html[data-ab-tel-forma="b"] .uh-form-wrap {
 /* #1 kesma mahsulotlar (data/kesmalar.ts): pastdan ko'tariladi (prujina), keyin sekin suzadi. Bu bosh sahifadagi
    ikkita kuchli harakatdan biri (ikkinchisi — kir mashina sahnasi). */
 .uh-kesma { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
-.uh-k { position: absolute; width: clamp(96px, 26%, 200px); height: auto; filter: drop-shadow(0 16px 20px rgb(0 0 0 / 0.4)); }
+.uh-k { position: absolute; width: var(--en, 24%); height: auto; filter: drop-shadow(0 16px 20px rgb(0 0 0 / 0.4)); }
 /* Uy (tomli oyna) atrofida: chap — tom yonbag'rida, o'ng — devor yonida, past — eshik oldida. */
 .uh-k--tl { left: -14%; top: 30%; }
-.uh-k--tr { right: -10%; top: 26%; }
+.uh-k--tr { right: -3%; top: 34%; }
 .uh-k--bl { left: -10%; bottom: -8%; }
 .uh-k--br { right: 26%; bottom: -12%; }
 @media (max-width: 639px) {
   /* Telefonda uy atrofida joy yo'q: ikkitasi, tom ustidagi bo'sh joyda va pastki burchakda; ekrandan chiqmaydi. */
-  .uh-k { width: 23%; }
+  .uh-k { width: calc(var(--en, 24%) * 0.8); }
   .uh-k--tl,
   .uh-k--br { display: none; }
-  .uh-k--tr { right: 2%; top: -14%; }
+  .uh-k--tr { right: 1%; top: 6%; width: calc(var(--en, 24%) * 1.15); }
   .uh-k--bl { left: 1%; bottom: -12%; }
 }
 @media (prefers-reduced-motion: no-preference) {
