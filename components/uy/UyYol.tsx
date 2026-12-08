@@ -91,6 +91,41 @@ export function UyYol() {
           </ol>
         </div>
 
+        {/* Katta yuk mashinasi — kechki yo'lda HAMKOR SAVDO belgisi bilan (egasi 08.12).
+            3D: tools/hero3d/yuk.js (sahifa bo'shaganda, blok yaqinlashganda). Undan oldin,
+            kuchsiz qurilmada va harakat kamaytirilganda — shu chizma. Bezak: matn yuqorida. */}
+        <div className="yuk" data-yuk3d="" aria-hidden="true">
+          <svg className="yuk-poster" viewBox="0 0 960 420" preserveAspectRatio="xMidYMid slice">
+            <rect width="960" height="420" fill="#1c0f2e" />
+            <path d="M0 250h60v-70h50v70h40v-110h70v110h50v-60h60v60h90v-90h60v90h70v-130h80v130h60v-80h60v80h70v-50h90v50h50" fill="#2b1842" />
+            <rect y="300" width="960" height="120" fill="#2a1d3a" />
+            <rect y="306" width="960" height="4" fill="#ffffff" opacity=".6" />
+            <path d="M40 372h90M220 372h90M400 372h90M580 372h90M760 372h90" stroke="#dfd01f" strokeWidth="5" />
+            <ellipse cx="470" cy="330" rx="300" ry="16" fill="#000" opacity=".45" />
+            <g transform="translate(200 110)">
+              <rect x="0" y="0" width="360" height="190" rx="6" fill="#f6f3fa" />
+              <rect x="0" y="168" width="360" height="22" fill="#5a3089" />
+              <rect x="0" y="162" width="360" height="6" fill="#dfd01f" />
+              <svg x="26" y="40" width="250" height="68" viewBox="0 0 1064 289" fill="#5a3089">
+                <use href="#hs-logo-mark" />
+                <use href="#hs-logo-word" />
+              </svg>
+              <path d="M364 48h96q14 0 22 12l38 62v80H364Z" fill="#5a3089" />
+              <path d="M392 64h66q8 0 12 7l28 47h-106Z" fill="#140a22" />
+              <rect x="508" y="150" width="14" height="20" rx="3" fill="#fff6c8" />
+              <rect x="0" y="200" width="520" height="12" fill="#1b1622" />
+              <g fill="#141118">
+                <circle cx="80" cy="218" r="34" />
+                <circle cx="430" cy="218" r="34" />
+              </g>
+              <g fill="#c9c4d4">
+                <circle cx="80" cy="218" r="18" />
+                <circle cx="430" cy="218" r="18" />
+              </g>
+            </g>
+          </svg>
+        </div>
+
         <div className="tqv" data-m="">
           <div className="tqv-head">
             <p className="tqv-big">

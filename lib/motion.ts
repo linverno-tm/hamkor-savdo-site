@@ -55,7 +55,7 @@ d.addEventListener('click',function(e){
    kamaytirilgan harakatda o'chiq (window.__h3dHero=false); vitrina WebGL bo'lsa ishlaydi,
    bo'lmasa rasmlar qoladi. */
 function h3d(){
-  if(!d.querySelector('[data-hero3d],[data-3d]'))return;
+  if(!d.querySelector('[data-hero3d],[data-3d],[data-yuk3d]'))return;
   try{var g=d.createElement('canvas');if(!(g.getContext('webgl2')||g.getContext('webgl')))return;}catch(e){return;}
   var c=navigator.connection||{},mem=navigator.deviceMemory||4,cores=navigator.hardwareConcurrency||4;
   var lite=c.saveData||/(^|-)2g/.test(c.effectiveType||'');

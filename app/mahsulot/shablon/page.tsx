@@ -11,6 +11,7 @@ import { CrmTanlov, type KatalogCat } from "@/components/sections/CrmKatalog";
 import { TovarSorovOyna } from "@/components/sections/TovarSorov";
 import { Muddatlar, XizmatlarRoyxati } from "@/components/sections/Xizmat";
 import { TovarTugmalar, VideoSharh } from "@/components/sections/TovarSahifa";
+import { TovarRasmSahifa } from "@/components/ui/TovarRasmSahifa";
 
 /**
  * MAHSULOT SAHIFASI SHABLONI (07.12.2026). To'g'ridan-to'g'ri ochilmaydi (.htaccess -> 404, robots.txt).
@@ -70,7 +71,7 @@ export default function Page() {
 
           <div className="mt-8 grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14">
             <div className="tv-rasm">
-              <img src={T("IMG")} width={640} height={480} alt={T("NOM")} decoding="async" fetchPriority="high" />
+              <TovarRasmSahifa img={T("IMG")} name={T("NOM")} cat={T("CAT")} />
             </div>
 
             <div>
