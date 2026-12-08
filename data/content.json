@@ -23,7 +23,8 @@
     ],
     "companyStory": "",
     "specialOrderLead": "Boshqa do'konda, bozorda yoki internetda ko'rgan mahsulotingizni siz uchun rasmiylashtirib beramiz. Naqd pul yig'ib yurish shart emas.",
-    "finalCtaLead": "Ariza qoldiring — mutaxassislarimiz siz bilan bog'lanib, eng qulay variantni topishga yordam beradi."
+    "finalCtaLead": "Ariza qoldiring — mutaxassislarimiz siz bilan bog'lanib, eng qulay variantni topishga yordam beradi.",
+    "installmentLate": "Penya yo'q — kechikkan kunlar uchun jarima qo'shilmaydi."
   },
   "branches": [
     {

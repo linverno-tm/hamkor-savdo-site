@@ -31,9 +31,8 @@ Bu ro'yxat — CRM'da nima kerakligi. CRM kodi faqat o'qildi, hech narsa o'zgart
 
 ## Egasiga savollar (sayt matnlari uchun)
 
-1. Muddat: saytda «12 oygacha» (content.json). Avvalgi auditda 3–18 oy, kanalda 24 oy uchraydi. Qaysi to'g'ri?
-2. Ustama foizini (oyiga 3%) saytda ochiq yozaylikmi? Yozsa — `content.json > texts.installmentMarkup` ga matn.
-3. To'lov kechiksa nima bo'ladi (penya bormi)? — `texts.installmentLate`.
+1–3. Javob berildi (08.12): «12 oygacha, ustama yozmaymiz, penya yo'q». Muddat — 12 oygacha (o'zgarmadi),
+   ustama foizi saytda yozilmaydi (`texts.installmentMarkup` bo'sh), `texts.installmentLate` — «Penya yo'q».
 4. Muddatidan oldin to'lasa ustama kamayadimi? — `texts.installmentEarly`.
 5. Andijon viloyatida yetkazish necha kunda (shu kuni / ertaga)? — `settings.deliveryDays`.
 6. Trade-in: eski telefon va tillani haqiqatan qabul qilasizmi? Sayt hozir «baholab, yangisining hisobiga o'tkazamiz» deydi.
