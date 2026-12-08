@@ -1669,3 +1669,127 @@ footer a:not(.btn) {
 .tv-rasm img { width: 100%; height: 100%; object-fit: contain; padding: 24px; }
 .tv-belgi.hidden { display: none; }
 .btn.tv-kichik { gap: 6px; min-width: 0; min-height: 44px; padding: 0 8px; font-size: 0.875rem; white-space: nowrap; }
+
+
+/* ================= 08.12 dizayn tadqiqoti — umumiy ================= */
+
+/* #5 sahifalar orasida silliq o'tish (kartochka rasmi -> mahsulot sahifasi). Qo'llamagan brauzerda — oddiy o'tish. */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+::view-transition-group(*) { animation-duration: 320ms; animation-timing-function: var(--ease); }
+
+/* #14 360° */
+.aylana {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: var(--radius-lg);
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.aylana[data-surilmoqda] { cursor: grabbing; }
+.aylana:focus-visible { outline: 2px solid var(--yellow); outline-offset: 3px; }
+.aylana img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.aylana-yorliq {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgb(26 17 48 / 0.6);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.aylana[data-holat="statik"] .aylana-yorliq { display: none; }
+@media (max-width: 640px) { .tvz-grid .aylana-qosh { display: none; } }
+.aylana-yuk { position: absolute; left: 20%; right: 20%; bottom: 2px; height: 2px; border-radius: 2px; background: rgb(255 255 255 / 0.15); overflow: hidden; }
+.aylana-yuk::after { content: ""; position: absolute; inset: 0; background: var(--yellow); transform-origin: left; transform: scaleX(var(--yuk, 0)); }
+.aylana:not([data-holat="yuklanmoqda"]) .aylana-yuk { display: none; }
+
+/* #15 qisqa video */
+.qv { position: relative; margin: 0; border-radius: var(--radius-lg); overflow: hidden; background: #000; }
+.qv video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.qv-pauza { position: absolute; right: 10px; bottom: 10px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; background: rgb(26 17 48 / 0.65); color: #fff; }
+.qv-i-play { display: none; }
+.qv-pauza[aria-pressed="true"] .qv-i-play { display: block; }
+.qv-pauza[aria-pressed="true"] .qv-i-pauza { display: none; }
+.qv[data-holat="statik"] .qv-pauza { display: none; }
+
+/* Katalog kartochkasi: oq rasm foni, #6 ikkinchi foto, #8 tilla — zargarlik vitrinasi. */
+.kt-rasm { position: relative; background: #fff; }
+.kt-foto2 { position: absolute; inset: 0; opacity: 0; transition: opacity var(--dur-2) var(--ease); }
+@media (hover: hover) {
+  .card:hover .kt-foto2 { opacity: 1; }
+}
+@media (hover: none) {
+  /* Telefonda: kartochka ichida surib ko'rish. */
+  .kt-ikki { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .kt-ikki > img { flex: 0 0 100%; scroll-snap-align: start; }
+  .kt-ikki .kt-foto2 { position: static; opacity: 1; }
+}
+.kt-tilla .kt-rasm { background: #f2f2f2; }
+.kt-qator { display: grid; border-top: 1px solid var(--line); }
+.kt-qator > div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 0.875rem; }
+.kt-qator dt { color: var(--ink-3); }
+.kt-qator dd { color: var(--ink); font-weight: 600; }
+
+/* #8, #14 tilla vitrinasi: qorong'i fon, kursor/barmoq ortidan yorug'lik. */
+.tvz { position: relative; padding: clamp(56px, 9vw, 120px) 0; background: #120a1e; overflow: hidden; }
+.tvz-nur {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(420px circle at var(--nx, 70%) var(--ny, 40%), rgb(255 220 150 / 0.18), transparent 60%);
+  transition: background-position var(--dur-1);
+}
+.tvz-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 3vw, 40px); max-width: 860px; margin-top: 28px; }
+.tvz-grid figure { margin: 0; }
+.tvz-grid figcaption { margin-top: 8px; text-align: center; font-weight: 600; color: var(--on-purple-2); }
+.tvz-note { margin-top: 18px; max-width: 60ch; font-size: 0.8125rem; color: var(--on-purple-2); }
+.tvz-btn { border: 2px solid rgb(255 255 255 / 0.5); color: #fff; }
+
+/* #9 muddatli to'lov hikoyasi: chap qotadi, o'ngda qadamlar. */
+.hik-grid { display: grid; gap: 24px; }
+@media (min-width: 900px) {
+  .hik-grid { grid-template-columns: 0.9fr 1.1fr; gap: 56px; align-items: start; }
+  .hik-chap { position: sticky; top: 18vh; }
+}
+.hik-raqam { position: relative; display: flex; align-items: baseline; gap: 10px; margin-top: 8px; font-family: var(--font-display); line-height: 1; color: var(--purple); }
+.hik-raqam span { display: none; font-size: clamp(88px, 14vw, 180px); }
+.hik-raqam small { font-size: 1.5rem; color: var(--ink-3); }
+.hik[data-joriy="0"] .hik-raqam [data-r="0"],
+.hik[data-joriy="1"] .hik-raqam [data-r="1"],
+.hik[data-joriy="2"] .hik-raqam [data-r="2"],
+.hik[data-joriy="3"] .hik-raqam [data-r="3"] { display: inline; }
+.hik-ong { display: grid; gap: clamp(16px, 8vh, 96px); }
+.hik-ong li { padding: 24px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--ground); opacity: 0.55; transition: opacity var(--dur-2) var(--ease), border-color var(--dur-2) var(--ease); }
+.hik-ong h3 { margin-top: 6px; font-size: 1.5rem; font-weight: 700; color: var(--ink); }
+.hik-ong p { margin-top: 6px; font-size: 1.0625rem; line-height: 1.5; color: var(--ink-2); }
+.hik-n { font-family: var(--font-display); font-size: 1.25rem; color: var(--purple); }
+.hik[data-joriy="0"] [data-qadam="0"],
+.hik[data-joriy="1"] [data-qadam="1"],
+.hik[data-joriy="2"] [data-qadam="2"],
+.hik[data-joriy="3"] [data-qadam="3"] { opacity: 1; border-color: var(--yellow); }
+@media (scripting: none), (prefers-reduced-motion: reduce) { .hik-ong li { opacity: 1; } }
+@media (max-width: 899px) { .hik-raqam { display: none; } .hik-ong li { opacity: 1; } }
+
+/* #11 mahsulot galereyasi: bitta qatorda, scroll-snap. */
+.tv-galereya { min-width: 0; }
+.tv-slaydlar { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: var(--radius-lg); }
+.tv-slaydlar::-webkit-scrollbar { display: none; }
+.tv-slayd { flex: 0 0 100%; scroll-snap-align: start; scroll-margin-top: 120px; }
+.tv-slayd.hidden { display: none; }
+.tv-slayd .aylana,
+.tv-slayd .qv { aspect-ratio: 4 / 3; background: #fff; border: 1px solid var(--line); }
+.tv-eskiz { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.tv-eskiz a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; font-size: 0.875rem; font-weight: 600; color: var(--ink-2); }
+.tv-eskiz a:hover { border-color: var(--purple); color: var(--purple); }
+.tv-eskiz.hidden,
+.tv-eskiz a.hidden { display: none; }

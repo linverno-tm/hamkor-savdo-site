@@ -42,6 +42,8 @@ type Item = {
   image: string | null;
   places: string[];
   branches: string[];
+  /** Do'kondagi ikkinchi foto (public/api/tovar-media.json) — sichqoncha borganda / telefonda surib (#6). */
+  image2?: string | null;
 };
 
 type Page = {
@@ -107,17 +109,26 @@ async function load(t: string, q: string, p: number, n: number, signal?: AbortSi
   return (await r.json()) as Page;
 }
 
-function KatalogCard({ p }: { p: Item }) {
+/** «Uzuk · Caravan · 2,99 g» -> turi va grammi (CRM tilla nomi, sayt-katalog.ts > tillaNomi). */
+function tillaQator(name: string) {
+  const parts = name.split(" · ");
+  const g = parts.find((x) => / g$/.test(x));
+  return { turi: parts[0], gramm: g ?? null };
+}
+
+function KatalogCard({ p, vt = true }: { p: Item; vt?: boolean }) {
+  const tilla = p.category === "tilla" ? tillaQator(p.name) : null;
   const ask = `Oylik to'lovini bilmoqchiman: ${p.name}${p.places.length ? ` (${p.places.join(", ")})` : ""} — katalog #${p.id}`;
   const url = `/mahsulot/${p.id}/`;
   const tovar = { id: p.id, name: p.name, branches: p.branches, category: p.category };
   const bandMumkin = p.category === "tilla" || p.category === "mebel";
   return (
-    <li className="card card-hover flex flex-col overflow-hidden">
+    <li className={`card card-hover flex flex-col overflow-hidden ${tilla ? "kt-tilla" : ""}`}>
       <a href={url} className="block" tabIndex={-1} aria-hidden="true">
         {p.image ? (
-          <span className="yk block bg-white">
+          <span className={`yk kt-rasm block ${p.image2 ? "kt-ikki" : ""}`}>
             <Yukl />
+            {/* View Transitions (#5): shu rasm mahsulot sahifasidagi katta rasmga «uchib o'tadi». */}
             <img
               src={p.image}
               width={640}
@@ -126,7 +137,11 @@ function KatalogCard({ p }: { p: Item }) {
               loading="lazy"
               decoding="async"
               className="block aspect-[4/3] w-full object-contain p-3"
+              style={vt ? { viewTransitionName: `tv-${p.id}` } : undefined}
             />
+            {p.image2 ? (
+              <img src={p.image2} width={640} height={480} alt="" loading="lazy" decoding="async" className="kt-foto2 block aspect-[4/3] w-full object-cover" />
+            ) : null}
           </span>
         ) : (
           <PhotoPlaceholder className="aspect-[4/3]" caption={LABEL[p.category]} />
@@ -143,6 +158,21 @@ function KatalogCard({ p }: { p: Item }) {
           </a>
         </h3>
         {isTelefon(p) ? <span className="tv-belgi mt-2">IMEI ro&apos;yxatdan o&apos;tgan</span> : null}
+        {/* Tilla — «zargarlik vitrinasi» qatorlari (#8). Proba va o'lcham CRM'da yo'q (docs/crm-uchun-goyalar.md). */}
+        {tilla ? (
+          <dl className="kt-qator mt-2">
+            <div>
+              <dt>Turi</dt>
+              <dd>{tilla.turi}</dd>
+            </div>
+            {tilla.gramm ? (
+              <div>
+                <dt>Vazni</dt>
+                <dd>{tilla.gramm}</dd>
+              </div>
+            ) : null}
+          </dl>
+        ) : null}
         <p className="tv-muddat mt-2">{muddatliBelgi}</p>
         {p.places.length ? <p className="mt-1 text-sm text-ink-3">Filialda bor: {p.places.join(", ")}</p> : null}
         <div className="mt-auto pt-4">
@@ -395,6 +425,7 @@ export function CrmTanlov({
   q = "",
   lead,
   id,
+  vt = true,
 }: {
   cat: KatalogCat;
   title: string;
@@ -403,6 +434,8 @@ export function CrmTanlov({
   q?: string;
   lead?: string;
   id?: string;
+  /** View Transitions nomi: mahsulot sahifasidagi «o'xshash» ro'yxatda o'chiriladi (nom sahifada yagona bo'lsin). */
+  vt?: boolean;
 }) {
   const [data, setData] = useState<Page | null>(null);
 
@@ -433,7 +466,7 @@ export function CrmTanlov({
         </p>
         <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {data.items.map((p) => (
-            <KatalogCard key={p.id} p={p} />
+            <KatalogCard key={p.id} p={p} vt={vt} />
           ))}
         </ul>
         <div className="mt-8">

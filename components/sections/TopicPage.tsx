@@ -12,6 +12,8 @@ import { LeadForm } from "@/components/sections/LeadForm";
 import { Vitrina3D } from "@/components/sections/Vitrina3D";
 import { CrmTanlov } from "@/components/sections/CrmKatalog";
 import { MuddatliKimga } from "@/components/sections/MuddatliKimga";
+import { MuddatliHikoya } from "@/components/sections/MuddatliHikoya";
+import { TillaVitrina } from "@/components/sections/TillaVitrina";
 import { UyTopHero } from "@/components/uy/UyTopHero";
 import { UyFiliallar } from "@/components/uy/UyFiliallar";
 import { UyUylar } from "@/components/uy/UyUylar";
@@ -190,6 +192,8 @@ export function TopicPage({ topic, lang }: { topic: Topic; lang: Lang }) {
           </ul>
         </section>
 
+        {topic.id === "muddatli-tolov" && lang === "uz" ? <MuddatliHikoya /> : null}
+        {topic.id === "tilla" ? <TillaVitrina lang={lang} /> : null}
         {topic.id === "muddatli-tolov" && lang === "uz" ? <MuddatliKimga /> : null}
 
         {/* ---- katalogdan: shu yo'nalishning hozir do'konda bor mahsulotlari (CRM; bo'lmasa chiqmaydi) ---- */}
@@ -228,7 +232,8 @@ export function TopicPage({ topic, lang }: { topic: Topic; lang: Lang }) {
           </div>
         </section>
 
-        {/* ---- qadamlar ---- */}
+        {/* ---- qadamlar (muddatli to'lov sahifasida — MuddatliHikoya, takrorlanmasin) ---- */}
+        {topic.id === "muddatli-tolov" && lang === "uz" ? null : (
         <section aria-labelledby="topic-how" className="uy-sec uy-tun tpu-how">
           <div className="u-wrap">
             <h2 id="topic-how" className="u-h2">
@@ -248,6 +253,7 @@ export function TopicPage({ topic, lang }: { topic: Topic; lang: Lang }) {
             </ol>
           </div>
         </section>
+        )}
 
         {/* ---- filiallar: o'z SVG xaritasi, video va kartalar (bosh sahifa bilan bir xil) ---- */}
         <UyFiliallar lang={lang} title={ui.branchesTitle} />

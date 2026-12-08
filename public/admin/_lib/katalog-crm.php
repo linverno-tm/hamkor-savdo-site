@@ -419,6 +419,36 @@ function hs_kc_branch_label($code)
     return isset($l[$code]) ? $l[$code] : '';
 }
 
+/**
+ * Do'konda olingan qo'shimcha media (dizayn tadqiqoti #6, #11, #14, #15; 08.12.2026): public/api/tovar-media.json
+ *   { "<tovar id>": { "foto2": "/media/123-2.webp", "video": "/media/123.mp4", "video_tik": "/media/123-tik.mp4",
+ *                     "poster": "/media/123-poster.webp", "aylana": "/360/123", "tg": "https://t.me/hamkorsavdouz/456" } }
+ * Faqat sayt ichidagi yo'l (/…) yoki t.me havolasi qabul qilinadi. Fayl bo'sh — material kelganda to'ldiriladi.
+ */
+function hs_kc_media($id = null)
+{
+    if (!array_key_exists('hs_kc_media', $GLOBALS)) {
+        $f = __DIR__ . '/../../api/tovar-media.json';
+        $d = is_file($f) ? json_decode((string) file_get_contents($f), true) : null;
+        $GLOBALS['hs_kc_media'] = is_array($d) ? $d : array();
+    }
+    if ($id === null) {
+        return $GLOBALS['hs_kc_media'];
+    }
+    $m = isset($GLOBALS['hs_kc_media'][(string) $id]) && is_array($GLOBALS['hs_kc_media'][(string) $id]) ? $GLOBALS['hs_kc_media'][(string) $id] : array();
+    $out = array();
+    foreach (array('foto2', 'video', 'video_tik', 'poster', 'aylana', 'tg') as $k) {
+        if (!isset($m[$k]) || !is_string($m[$k])) {
+            continue;
+        }
+        $v = $m[$k];
+        if ($k === 'tg' ? preg_match('#^https://t\.me/[A-Za-z0-9_]+/\d+$#', $v) : preg_match('#^/[A-Za-z0-9/_.\-]+$#', $v)) {
+            $out[$k] = $v;
+        }
+    }
+    return $out;
+}
+
 /** Mahsulot saytda qanday ko'rinadi (brauzerga ketadigan yagona shakl). */
 function hs_kc_public_item($it)
 {
@@ -437,6 +467,7 @@ function hs_kc_public_item($it)
         'image' => $it['img'] > 0 && is_file(hs_kc_img_file($it['img'])) ? '/api/katalog-rasm.php?id=' . $it['img'] : null,
         'places' => $places,
         'branches' => $it['branches'],
+        'image2' => isset(hs_kc_media($it['id'])['foto2']) ? hs_kc_media($it['id'])['foto2'] : null,
     );
 }
 

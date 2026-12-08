@@ -11,6 +11,8 @@ import { CrmTanlov, type KatalogCat } from "@/components/sections/CrmKatalog";
 import { TovarSorovOyna } from "@/components/sections/TovarSorov";
 import { Muddatlar, XizmatlarRoyxati } from "@/components/sections/Xizmat";
 import { TovarTugmalar, VideoSharh } from "@/components/sections/TovarSahifa";
+import { Aylana } from "@/components/ui/Aylana";
+import { QisqaVideo } from "@/components/ui/QisqaVideo";
 
 /**
  * MAHSULOT SAHIFASI SHABLONI (07.12.2026). To'g'ridan-to'g'ri ochilmaydi (.htaccess -> 404, robots.txt).
@@ -69,8 +71,44 @@ export default function Page() {
           </nav>
 
           <div className="mt-8 grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14">
-            <div className="tv-rasm">
-              <img src={T("IMG")} width={640} height={480} alt={T("NOM")} decoding="async" fetchPriority="high" />
+            {/* Galereya bitta qatorda (#11): foto, ikkinchi foto, 360°, video — kutubxonasiz scroll-snap.
+                Qo'shimchalar public/api/tovar-media.json dan; yo'q bo'lsa faqat asosiy foto. Kartochkadan bu
+                rasmga «uchib o'tish» — View Transitions (#5, app/globals.css). */}
+            <div className="tv-galereya">
+              <div className="tv-slaydlar">
+                <div id="g-foto" className="tv-slayd tv-rasm">
+                  <img
+                    src={T("IMG")}
+                    width={640}
+                    height={480}
+                    alt={T("NOM")}
+                    decoding="async"
+                    fetchPriority="high"
+                    style={{ viewTransitionName: `tv-${T("ID")}` }}
+                  />
+                </div>
+                <div id="g-foto2" className={`tv-slayd tv-rasm ${T("FOTO2C")}`}>
+                  <img src={T("FOTO2")} width={640} height={480} alt={T("NOM")} loading="lazy" decoding="async" />
+                </div>
+                <div id="g-360" className={`tv-slayd ${T("AYLC")}`}>
+                  <Aylana dir={T("AYL")} alt={T("NOM")} />
+                </div>
+                <div id="g-video" className={`tv-slayd ${T("MP4C")}`}>
+                  <QisqaVideo src={T("MP4")} tik={T("MP4T")} poster={T("POSTER")} alt={T("NOM")} />
+                </div>
+              </div>
+              <nav className={`tv-eskiz ${T("GALC")}`} aria-label="Galereya">
+                <a href="#g-foto">Foto</a>
+                <a href="#g-foto2" className={T("FOTO2C")}>
+                  Foto 2
+                </a>
+                <a href="#g-360" className={T("AYLC")}>
+                  360°
+                </a>
+                <a href="#g-video" className={T("MP4C")}>
+                  Video
+                </a>
+              </nav>
             </div>
 
             <div>
@@ -137,7 +175,7 @@ export default function Page() {
             </section>
           </div>
         </article>
-        <CrmTanlov cat={T("CAT") as KatalogCat} id="tv-oxshash" title="Shu bo'limdan" n={4} />
+        <CrmTanlov cat={T("CAT") as KatalogCat} id="tv-oxshash" title="Shu bo'limdan" n={4} vt={false} />
         <LeadForm page={`/mahsulot/${T("ID")}/`} />
         <TovarSorovOyna />
       </main>

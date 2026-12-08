@@ -8,6 +8,7 @@ import { MetrikaPageview } from "@/components/ui/MetrikaPageview";
 import { LangSync } from "@/components/ui/LangSync";
 import { YM_ID } from "@/lib/metrika";
 import { MOTION_SCRIPT } from "@/lib/motion";
+import { MEDIA_SCRIPT } from "@/lib/media";
 import { AB_SCRIPT } from "@/lib/ab";
 import "./globals.css";
 
@@ -179,9 +180,17 @@ if(m.addEventListener)m.addEventListener('change',f);else if(m.addListener)m.add
 /* Saqlash rejimi (08.12, dizayn tadqiqoti #3): trafik tejash, 2G/3G yoki kamaytirilgan harakat —
    <html data-lite="tarmoq|harakat">. Video, kadrlar va 3D o'rniga bitta statik rasm (CSS va
    lib/motion.ts shu belgiga qaraydi). Kirillcha nusxada ham ishlaydi (data-keep). */
-var c=navigator.connection||{};
-if(c.saveData||/(^|-)(2g|3g)$/.test(c.effectiveType||''))d.setAttribute('data-lite','tarmoq');
+var c=navigator.connection||{},kuch=null;try{kuch=localStorage.getItem('hs-lite')}catch(e){}
+/* localStorage hs-lite: '0' — saqlash rejimini o'chirish (sinov yoki tez internet 3G deb baholansa), '1' — majburan. */
+if(kuch==='1')d.setAttribute('data-lite','tarmoq');
+else if(kuch==='0'){}
+else if(c.saveData||/(^|-)(2g|3g)$/.test(c.effectiveType||''))d.setAttribute('data-lite','tarmoq');
 else if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)d.setAttribute('data-lite','harakat');
+/* Sahifalar orasidagi View Transition (app/globals.css, #5): brauzer o'tishni bekor qilsa (sahifa allaqachon
+   ko'rsatilgan, nom takrorlangan) — konsolga ushlanmagan xato chiqmasin. */
+var vt=function(e){var v=e.viewTransition;if(!v)return;var n=function(){};
+  if(v.ready)v.ready.catch(n);if(v.finished)v.finished.catch(n);if(v.updateCallbackDone)v.updateCallbackDone.catch(n);};
+addEventListener('pagereveal',vt);addEventListener('pageswap',vt);
 }catch(e){}})();`;
 
 const SOURCE_SCRIPT = `(function(){try{
@@ -245,6 +254,7 @@ export default function RootLayout({
         <script data-keep dangerouslySetInnerHTML={{ __html: SOURCE_SCRIPT }} />
         <script data-keep dangerouslySetInnerHTML={{ __html: METRIKA_SCRIPT }} />
         <script data-keep dangerouslySetInnerHTML={{ __html: MOTION_SCRIPT }} />
+        <script data-keep dangerouslySetInnerHTML={{ __html: MEDIA_SCRIPT }} />
       </head>
       <body>
         <noscript>

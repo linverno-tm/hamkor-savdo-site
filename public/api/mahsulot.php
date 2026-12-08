@@ -59,7 +59,7 @@ if (!$it) {
     hs_mp_404();
 }
 
-$videoFile = __DIR__ . '/videolar.json';
+$videoFile = __DIR__ . '/tovar-media.json';
 $keshDir = hs_kc_dir() . '/sahifa';
 $kesh = $keshDir . '/' . $id . '.html';
 $yangi = max((int) @filemtime(hs_kc_file()), (int) @filemtime($shablon), (int) @filemtime($videoFile), (int) @filemtime(__FILE__));
@@ -118,11 +118,10 @@ function hs_mp_render($it, $tpl, $updatedAt, $videoFile)
     $isTilla = $cat === 'tilla';
     $isTel = $cat === 'texnika' && preg_match('/smartfon|smartphone|telefon|iphone|redmi|poco|galaxy [asmz]\d|honor \d|tecno|infinix|realme/iu', $it['name']);
     $sana = preg_match('/^\d{4}-(\d{2})-(\d{2})/', (string) $updatedAt, $sm) ? $sm[2] . '.' . $sm[1] : date('d.m');
-    $video = '';
-    $vj = is_file($videoFile) ? json_decode((string) file_get_contents($videoFile), true) : null;
-    if (is_array($vj) && isset($vj[(string) $it['id']]) && is_string($vj[(string) $it['id']]) && preg_match('#^https://[^\s"<>]+$#', $vj[(string) $it['id']])) {
-        $video = $vj[(string) $it['id']];
-    }
+    // Do'kondan qo'shimcha media (public/api/tovar-media.json, katalog-crm.php > hs_kc_media): ikkinchi foto,
+    // qisqa video, 360° kadrlar, Telegram posti. Bo'lmasa galereyada faqat asosiy foto.
+    $media = hs_kc_media($it['id']);
+    $video = isset($media['tg']) ? $media['tg'] : '';
     $site = hs_site_url();
     $title = $nom . ' — ' . $M . " oygacha muddatli to'lovga | HAMKOR SAVDO";
     $desc = $nom . ($joy !== '' ? '. Filialda bor: ' . $joy : '') . '. ' . $M . " oygacha muddatli to'lov, pasport va plastik karta bilan. Narxi va oylik to'lovni qo'ng'iroqda aytamiz.";
@@ -148,6 +147,15 @@ function hs_mp_render($it, $tpl, $updatedAt, $videoFile)
         'HSXVAZNCXSH' => $isTilla && $g !== null ? '' : 'hidden',
         'HSXVIDXSH' => $video !== '' ? hs_mp_qiymat($video) : '#',
         'HSXVIDCXSH' => $video !== '' ? '' : 'hidden',
+        'HSXFOTO2XSH' => isset($media['foto2']) ? $media['foto2'] : '',
+        'HSXFOTO2CXSH' => isset($media['foto2']) ? '' : 'hidden',
+        'HSXAYLXSH' => isset($media['aylana']) ? $media['aylana'] : '',
+        'HSXAYLCXSH' => isset($media['aylana']) ? '' : 'hidden',
+        'HSXMP4XSH' => isset($media['video']) ? $media['video'] : '',
+        'HSXMP4TXSH' => isset($media['video_tik']) ? $media['video_tik'] : '',
+        'HSXPOSTERXSH' => isset($media['poster']) ? $media['poster'] : hs_mp_qiymat($img),
+        'HSXMP4CXSH' => isset($media['video']) ? '' : 'hidden',
+        'HSXGALCXSH' => array_intersect_key($media, array('foto2' => 1, 'aylana' => 1, 'video' => 1)) ? '' : 'hidden',
     );
     $html = strtr($tpl, $map);
 
