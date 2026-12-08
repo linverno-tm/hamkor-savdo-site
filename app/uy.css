@@ -1772,8 +1772,8 @@ html[data-ab-tel-forma="b"] .uh-form-wrap {
   }
   .ubol-n { font-family: var(--font-display); font-size: 1rem; font-variant-numeric: tabular-nums; }
   .ubol-t { opacity: 0; transform: translateX(-4px); transition: opacity var(--dur-1) var(--ease), transform var(--dur-1) var(--ease); }
+  /* Nom faqat sichqoncha yoki klaviatura bilan: joriy bo'lim nomi yolg'iz osilib qolmasin (08.12, egasi). */
   .ubol:hover .ubol-t,
-  .ubol a[aria-current] .ubol-t,
   .ubol a:focus-visible .ubol-t { opacity: 1; transform: none; }
   .ubol a[aria-current] { color: var(--purple); }
   .ubol a[aria-current] .ubol-n::after { content: ""; display: inline-block; width: 14px; height: 2px; margin-left: 6px; vertical-align: middle; background: var(--yellow); }

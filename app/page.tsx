@@ -16,7 +16,6 @@ import { UyFiliallar } from "@/components/uy/UyFiliallar";
 import { UyIshonch } from "@/components/uy/UyIshonch";
 import { UySoz } from "@/components/uy/UySoz";
 import { UyBolimlar } from "@/components/uy/UyBolimlar";
-import { KirSahna } from "@/components/sections/KirSahna";
 import { UyTarix } from "@/components/uy/UyTarix";
 import "./uy.css";
 
@@ -119,7 +118,7 @@ export default function Home() {
         <UyYonalish />
         {/* 08.12 dizayn tadqiqoti: «HAMKOR» so'z-maskasi (#1) va bitta qahramon sahna — kir mashina eshigi (#17). */}
         <UySoz />
-        <KirSahna />
+        {/* 08.12: kir mashina sahnasi vaqtincha o'chirildi (egasi: oqarib ketgan, yon devor renderda sariq tekis chiqqan). Qayta render qilingach yoqiladi: import { KirSahna } from "@/components/sections/KirSahna" va <KirSahna />. */}
         <Promotions />
         <Catalog />
         <UyFiliallar />

@@ -21,6 +21,8 @@
 
   # --- Mahsulot sahifalari (07.12.2026): /mahsulot/123/ -> api/mahsulot.php (shablonni katalog
   # keshidan to'ldiradi). Shablonning o'zi tashqaridan ochilmaydi. Mahsulotlar xaritasi — PHP'dan.
+  # trade-in yashirin (egasi 08.12: «aniq emas»); hostingda eski fayl qolgan
+  RewriteRule ^trade-in(/.*)?$ / [R=302,L]
   RewriteRule ^mahsulot/shablon(/|$) - [R=404,L]
   RewriteRule ^mahsulot/([0-9]{1,15})$ /mahsulot/$1/ [R=301,L]
   RewriteRule ^mahsulot/([0-9]{1,15})/$ api/mahsulot.php?id=$1 [L,QSA]
