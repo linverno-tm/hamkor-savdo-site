@@ -74,10 +74,15 @@ function bolim(nav){if(nav.__b||!('IntersectionObserver' in window))return;nav._
     as.forEach(function(a){if(a.getAttribute('data-bolim')===e.target.id)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');});});},
     {rootMargin:'-45% 0px -50% 0px'});
   as.forEach(function(a){var t=d.getElementById(a.getAttribute('data-bolim'));if(t)io.observe(t);});}
+/* Joriy qadam — ekranning 55% chizig'idan yuqoriga o'tgan oxirgi qadam (hech biri o'tmagan bo'lsa — birinchisi).
+   Qisqa ro'yxatda ham oxirgi qadamga yetadi. Skroll faqat bo'lim ko'rinib turganda tinglanadi. */
 function hikoya(box){if(box.__h||!('IntersectionObserver' in window))return;box.__h=1;
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)box.setAttribute('data-joriy',e.target.getAttribute('data-qadam'));});},
-    {rootMargin:'-45% 0px -50% 0px'});
-  box.querySelectorAll('[data-qadam]').forEach(function(q){io.observe(q);});}
+  var qs=box.querySelectorAll('[data-qadam]'),on=false,cur=null;
+  function sc(){if(!on)return;var line=innerHeight*0.55,best=qs[0];
+    for(var i=0;i<qs.length;i++){if(qs[i].getBoundingClientRect().top<line)best=qs[i];}
+    if(best&&best!==cur){cur=best;box.setAttribute('data-joriy',best.getAttribute('data-qadam'));}}
+  addEventListener('scroll',sc,{passive:true});
+  new IntersectionObserver(function(es){on=es[0].isIntersecting;if(on)sc();}).observe(box);}
 
 /* Tilla vitrinasi (components/sections/TillaVitrina.tsx): yorug'lik doirasi kursor yoki barmoq ortidan. */
 function nur(el){if(el.__n)return;el.__n=1;var raf=0,x=0,y=0;

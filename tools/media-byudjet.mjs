@@ -80,6 +80,8 @@ for (const p of pages) {
   }
 })(OUT);
 
+const bosh = pages.find((t) => t.k === "index.html");
+if (bosh) console.log(`Bosh sahifa: birinchi ekran ${Math.round(bosh.first / 1024)} KB, lazy rasmlar bilan ${Math.round(bosh.all / 1024)} KB (siqilgan)`);
 const top = pages.slice().sort((a, b) => b.first - a.first).slice(0, 5);
 console.log(`Media byudjeti: ${pages.length} sahifa. Eng og'ir birinchi ekran: ${top.map((t) => `${t.k.replace("/index.html", "") || "/"} ${Math.round(t.first / 1024)} KB`).join(", ")}`);
 if (yomon.length) {
