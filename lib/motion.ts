@@ -41,6 +41,18 @@ d.addEventListener('invalid',inv,true);
 d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cycle-pause]');if(!b)return;
   var on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on?'true':'false');
   b.setAttribute('aria-label',on?"Suratlar almashinuvini davom ettirish":"Suratlar almashinuvini to'xtatish");});
+/* «Uyingizda ko'ring» (AR, dizayn tadqiqoti #13): iPhone — Quick Look (<a rel="ar"> .usdz), Android —
+   Scene Viewer (intent:// havola, fayl to'liq manzil bilan). Kutubxonasiz; boshqa qurilmada tugma yashirin. */
+(function(){var a=d.createElement('a');
+  if(a.relList&&a.relList.supports&&a.relList.supports('ar'))de.setAttribute('data-ar','ios');
+  else if(/Android/i.test(navigator.userAgent||''))de.setAttribute('data-ar','android');})();
+d.addEventListener('click',function(e){
+  var a=e.target.closest&&e.target.closest('[data-ar-glb]');if(!a||de.getAttribute('data-ar')!=='android')return;
+  e.preventDefault();
+  var f=location.origin+a.getAttribute('data-ar-glb');
+  var q='file='+encodeURIComponent(f)+'&mode=ar_preferred&title='+encodeURIComponent(a.getAttribute('data-ar-title')||'')+(a.hasAttribute('data-ar-devor')?'&enable_vertical_placement=true':'');
+  location.href='intent://arvr.google.com/scene-viewer/1.2?'+q+'#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(location.href)+';end;';
+});
 /* "Shuni so'rash" — harakat sozlamasidan qat'i nazar doim ishlaydi. */
 d.addEventListener('click',function(e){
   var a=e.target.closest&&e.target.closest('[data-ask]');if(!a)return;
@@ -57,11 +69,23 @@ d.addEventListener('click',function(e){
 function h3d(){
   if(!d.querySelector('[data-hero3d],[data-3d]'))return;
   try{var g=d.createElement('canvas');if(!(g.getContext('webgl2')||g.getContext('webgl')))return;}catch(e){return;}
-  var c=navigator.connection||{},mem=navigator.deviceMemory||4,cores=navigator.hardwareConcurrency||4;
-  var lite=c.saveData||/(^|-)2g/.test(c.effectiveType||'');
+  var mem=navigator.deviceMemory||4,cores=navigator.hardwareConcurrency||4;
+  /* data-lite — app/layout.tsx (trafik tejash, 2G/3G, kamaytirilgan harakat). */
+  var lite=de.getAttribute('data-lite')==='tarmoq';
   if(lite&&!d.querySelector('[data-3d]'))return;
-  window.__h3dHero=!(lite||mem<3||cores<4||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches));
-  var go=function(){var s=d.createElement('script');s.type='module';s.src='${H3D_SRC}';d.head.appendChild(s);};
+  window.__h3dHero=!(de.hasAttribute('data-lite')||mem<3||cores<4);
+  var gone=false,go=function(){if(gone)return;gone=true;var s=d.createElement('script');s.type='module';s.src='${H3D_SRC}';d.head.appendChild(s);};
+  /* Telefon va saqlash rejimi (dizayn tadqiqoti #2, 08.12): 3D vitrina o'zi yuklanmaydi — poster va
+     «3D'da aylantirish» tugmasi turadi, yadro (~150 KB) va model faqat bosilganda keladi. */
+  var tap=de.hasAttribute('data-lite')||(window.matchMedia&&matchMedia('(pointer: coarse)').matches)||innerWidth<768;
+  window.__h3dTap=tap;
+  if(tap){
+    de.setAttribute('data-3d-tap','');
+    d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-3d-och]');if(!b)return;
+      var r=b.closest('[data-3d]');if(!r)return;r.setAttribute('data-3d-ol','');b.setAttribute('aria-busy','true');
+      if(window.__h3dMount)window.__h3dMount(r);else go();});
+    if(!window.__h3dHero||!d.querySelector('[data-hero3d]'))return;
+  }
   /* load'dan 3 s keyin: statik sahifada load ~0,3 s da keladi, 165 KB yadro darhol so'ralsa
      PSI uni LCP zanjiriga qo'shadi (28.10: matn LCP 2,9–3,5 s, «render delay» 2,5 s). */
   var idle=function(){setTimeout(function(){(window.requestIdleCallback||function(f){setTimeout(f,600);})(go,{timeout:2500});},3000);};
@@ -127,8 +151,7 @@ if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',pickSt);else p
    kelgach (yoki xato bo'lsa) data-yk="ok". Video idishida — o'ynay boshlaganda; kutish
    paytida chiziq yuklangan foizni ko'rsatadi. Hodisalar hujjatda capture bosqichida
    ushlanadi — React elementni almashtirsa ham ishlaydi, DOM'ga tugun qo'shilmaydi. */
-var lvOk=('IntersectionObserver' in window)&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)
-  &&!((navigator.connection||{}).saveData||/(^|-)2g/.test((navigator.connection||{}).effectiveType||''));
+var lvOk=('IntersectionObserver' in window)&&!de.hasAttribute('data-lite');
 function ykOk(c){if(c&&c.getAttribute('data-yk')!=='ok')c.setAttribute('data-yk','ok');}
 function ykVid(c){var v=c.querySelector('video[data-lazy-video]');return v&&lvOk?v:null;}
 function ykImgs(c){var a=c.querySelectorAll('img');for(var i=0;i<a.length;i++){if(!a[i].complete)return false;}return true;}

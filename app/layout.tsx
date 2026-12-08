@@ -176,6 +176,12 @@ var s=null;try{s=localStorage.getItem(k)}catch(e){}
 d.dataset.theme=(s==='dark'||s==='light')?s:(m.matches?'dark':'light');
 var f=function(e){var v=null;try{v=localStorage.getItem(k)}catch(x){}if(!v)d.dataset.theme=e.matches?'dark':'light'};
 if(m.addEventListener)m.addEventListener('change',f);else if(m.addListener)m.addListener(f);
+/* Saqlash rejimi (08.12, dizayn tadqiqoti #3): trafik tejash, 2G/3G yoki kamaytirilgan harakat —
+   <html data-lite="tarmoq|harakat">. Video, kadrlar va 3D o'rniga bitta statik rasm (CSS va
+   lib/motion.ts shu belgiga qaraydi). Kirillcha nusxada ham ishlaydi (data-keep). */
+var c=navigator.connection||{};
+if(c.saveData||/(^|-)(2g|3g)$/.test(c.effectiveType||''))d.setAttribute('data-lite','tarmoq');
+else if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)d.setAttribute('data-lite','harakat');
 }catch(e){}})();`;
 
 const SOURCE_SCRIPT = `(function(){try{

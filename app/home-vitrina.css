@@ -291,3 +291,85 @@
     overflow-wrap: normal;
   }
 }
+
+/* ---- 08.12: «3D'da aylantirish» tugmasi, «+» izohlar, mato rangi, AR havolalari ---- */
+.vt-och {
+  display: none;
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  z-index: 3;
+  transform: translateX(-50%);
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--yellow);
+  color: #1a1130;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.5);
+}
+html[data-3d-tap] .vt-och { display: inline-flex; }
+html[data-3d-tap] .vt.is-3d .vt-och { display: none; }
+.vt-och[aria-busy="true"] { opacity: 0.7; pointer-events: none; }
+.vt-izoh {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  margin: -16px 0 0 -16px;
+  border: 0;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+}
+.vt.is-3d .vt-izoh.is-on { display: inline-flex; }
+.vt-izoh-plus {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.92);
+  color: var(--purple);
+  font: 700 20px/1 var(--font-sans, system-ui);
+  box-shadow: 0 0 0 6px rgb(255 255 255 / 0.18);
+}
+.vt-izoh-t {
+  max-width: 13rem;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgb(26 17 48 / 0.82);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity var(--dur-1) var(--ease), transform var(--dur-1) var(--ease);
+  pointer-events: none;
+}
+.vt-izoh:hover .vt-izoh-t,
+.vt-izoh:focus-visible .vt-izoh-t { opacity: 1; transform: none; }
+@media (pointer: coarse) {
+  .vt-izoh-t { opacity: 1; transform: none; }
+}
+.vt-ranglar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 4px; border: 0; padding: 0; }
+.vt-ranglar legend { margin-bottom: 6px; font-size: 0.8125rem; color: var(--on-purple-2); }
+.vt-rang-l { position: relative; cursor: pointer; }
+.vt-rang-l input { position: absolute; opacity: 0; inset: 0; }
+.vt-rang-l span { display: block; width: 32px; height: 32px; border-radius: 999px; border: 2px solid rgb(255 255 255 / 0.4); }
+.vt-rang-l input:checked + span { border-color: var(--yellow); box-shadow: 0 0 0 3px rgb(223 208 31 / 0.35); }
+.vt-rang-l input:focus-visible + span { outline: 2px solid var(--yellow); outline-offset: 2px; }
+.vt-ar { display: none; flex-direction: column; gap: 4px; margin-top: 10px; }
+html[data-ar] .vt-ar { display: flex; }
+.vt-ar-a { display: none; align-self: flex-start; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 2px solid rgb(255 255 255 / 0.55); border-radius: 14px; color: #fff; font-weight: 700; }
+.vt-ar-a img { width: 1px; height: 1px; opacity: 0; }
+html[data-ar="android"] .vt-ar-android,
+html[data-ar="ios"] .vt-ar-ios { display: inline-flex; }
+.vt-ar small { font-size: 0.75rem; color: var(--on-purple-2); }

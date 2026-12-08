@@ -36,12 +36,42 @@ import {
   Mesh,
   PlaneGeometry,
   MeshBasicMaterial,
+  MeshMatcapMaterial,
+  MeshPhysicalMaterial,
   CanvasTexture,
+  TextureLoader,
+  Color,
 } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const fine = matchMedia("(pointer: fine)").matches;
+
+/* TILLA (dizayn tadqiqoti #16, #19; 08.12): muhit yorug'ligi (PMREM) o'rniga MATCAP — oltin sharning
+   Blender Cycles'da oldindan render qilingan 256 px rasmi (public/3d/matcap-tilla.webp). Shader eng
+   oddiy: Windows'da kompilyatsiya qotishi yo'q. Uzukdagi tosh alohida material («tosh»): kompyuterda
+   nur sinishi (transmission, ior 2,42 — olmos), telefonda tosh matcap'i. */
+const TILLA = new Set(["uzuk", "zanjir"]);
+const tex = new Map();
+function matcap(name) {
+  if (!tex.has(name)) {
+    const t = new TextureLoader().load(`/3d/matcap-${name}.webp`);
+    t.colorSpace = SRGBColorSpace;
+    tex.set(name, t);
+  }
+  return tex.get(name);
+}
+function tillaMaterials(root) {
+  const gold = new MeshMatcapMaterial({ matcap: matcap("tilla") });
+  const stone = fine
+    ? new MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0, transmission: 1, thickness: 0.6, ior: 2.42, dispersion: 4, specularIntensity: 1, clearcoat: 1 })
+    : new MeshMatcapMaterial({ matcap: matcap("tosh") });
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    o.material = /tosh/i.test(o.material?.name || "") ? stone : gold;
+  });
+}
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const cache = new Map();
 const stop = new AbortController();
@@ -61,7 +91,11 @@ function loadModel(id) {
       id,
       fetch(`/3d/${id}-m.glb`, { priority: "low", signal: stop.signal })
         .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
-        .then((buf) => new Promise((ok, no) => loader.parse(buf, "/3d/", (g) => ok(g.scene), no))),
+        .then((buf) => new Promise((ok, no) => loader.parse(buf, "/3d/", (g) => ok(g.scene), no)))
+        .then((sc) => {
+          if (TILLA.has(id)) tillaMaterials(sc);
+          return sc;
+        }),
     );
   }
   return cache.get(id).then((s) => normalize(s.clone(true), FACE[id] || 0));
@@ -82,6 +116,9 @@ function whenNear(el, margin, fn) {
 
 /** Markazga olib, eng katta o'lchamini 1 ga keltiradi (mualliflarning mm/sm farqi yo'qoladi). */
 function normalize(root, face) {
+  // Modelning o'z o'qlaridagi qutisi (burishdan oldin) — «+» izohlar shu qutiga nisbatan joylanadi.
+  root.updateMatrixWorld(true);
+  const raw = new Box3().setFromObject(root);
   root.traverse((o) => {
     if (!o.isMesh) return;
     for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
@@ -104,6 +141,8 @@ function normalize(root, face) {
   const outer = new Group();
   outer.add(spin);
   outer.userData.size = new Vector3(size.x / max, size.y / max, size.z / max);
+  outer.userData.raw = raw;
+  outer.userData.root = root;
   return outer;
 }
 
@@ -349,7 +388,65 @@ export function mountVitrina(root) {
   const shadow = shadowPlane();
   scene.add(shadow);
 
-  let current = null; // { id, node }
+  let current = null; // { id, node, pins }
+  const v3 = new Vector3();
+  const v4 = new Vector3();
+
+  /* «+» izohlar (#18): <button class="vt-izoh" data-izoh-model data-p="fx,fy,fz" data-n="nx,ny,nz">.
+     fx..fz — modelning o'z qutisida 0…1; n — o'sha joyning old tomoni (model o'qlarida). Har kadrda
+     ekranga proyeksiya qilinadi; nuqta kameradan teskari tomonga qarasa — yashiriladi. */
+  function pinsFor(id, node) {
+    const raw = node.userData.raw;
+    const root = node.userData.root;
+    return [...stage.querySelectorAll(`.vt-izoh[data-izoh-model="${id}"]`)].map((el) => {
+      const f = (el.getAttribute("data-p") || "0.5,0.5,1").split(",").map(Number);
+      const n = (el.getAttribute("data-n") || "0,0,1").split(",").map(Number);
+      const local = new Vector3(raw.min.x + f[0] * (raw.max.x - raw.min.x), raw.min.y + f[1] * (raw.max.y - raw.min.y), raw.min.z + f[2] * (raw.max.z - raw.min.z));
+      return { el, local, n: new Vector3(n[0], n[1], n[2]), root };
+    });
+  }
+  function placePins() {
+    stage.querySelectorAll(".vt-izoh.is-on").forEach((el) => {
+      if (!current || el.getAttribute("data-izoh-model") !== current.id) el.classList.remove("is-on");
+    });
+    if (!current || !current.pins.length) return;
+    const w = stage.clientWidth;
+    const h = stage.clientHeight;
+    const camDir = camera.position.clone().normalize();
+    for (const p of current.pins) {
+      // root (modelning o'z koordinatasi) -> dunyo: root.matrixWorld ichida burish va masshtab bor.
+      v3.copy(p.local).applyMatrix4(p.root.matrixWorld);
+      v4.copy(p.n).transformDirection(p.root.matrixWorld);
+      const facing = v4.dot(camDir) > 0.2;
+      v3.project(camera);
+      p.el.style.transform = `translate(${((v3.x + 1) / 2) * w}px, ${((1 - v3.y) / 2) * h}px)`;
+      p.el.classList.toggle("is-on", facing && fade >= 1);
+    }
+  }
+
+  /* Divan matosi rangi (#7): <input class="vt-rang" data-rang-model data-rang="#hex"> — tanlansa
+     modeldagi mato materiallari shu rangga bo'yaladi (tekstura saqlanadi). */
+  function applyColor() {
+    if (!current) return;
+    const r = root.querySelector(`.vt-rang[data-rang-model="${current.id}"]:checked`);
+    if (!r) return;
+    const c = new Color(r.getAttribute("data-rang"));
+    current.node.traverse((o) => {
+      if (!o.isMesh) return;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      o.material = mats.map((m) => {
+        if (!m.userData.own) {
+          m = m.clone();
+          m.userData.own = true;
+          m.userData.c0 = m.color.clone();
+        }
+        if (!/leg|oyoq|metal/i.test(m.name)) m.color.copy(c).multiply(new Color(1.35, 1.35, 1.35));
+        return m;
+      });
+      if (o.material.length === 1) o.material = o.material[0];
+    });
+    play();
+  }
   let wanted = null;
   let yaw = 0; // foydalanuvchi burgani (surish bilan)
   let vel = 0;
@@ -395,7 +492,8 @@ export function mountVitrina(root) {
     }
     if (current) scene.remove(current.node);
     node.visible = true;
-    current = { id, node };
+    current = { id, node, pins: pinsFor(id, node) };
+    applyColor();
     fade = 0;
     root.classList.add("is-3d");
     play();
@@ -427,6 +525,7 @@ export function mountVitrina(root) {
   // Klaviatura: tanlangan mahsulotni strelka bilan almashtirish radio'da; bu yerda faqat o'zgarishni tinglaymiz.
   root.addEventListener("change", (e) => {
     if (e.target.classList?.contains("vt-r")) show(e.target.getAttribute("data-id"));
+    if (e.target.classList?.contains("vt-rang")) applyColor();
   });
 
   let prev = performance.now();
@@ -449,6 +548,7 @@ export function mountVitrina(root) {
       spin.scale.setScalar(spin.userData.s0 * (0.9 + 0.1 * e));
     }
     renderer.render(scene, camera);
+    placePins();
     return dragging || Math.abs(vel) > 0.0005 || !reduce || fade < 1;
   });
   new ResizeObserver(size).observe(stage);
@@ -460,7 +560,12 @@ export function mountVitrina(root) {
 /** Vitrina sahifa ochilganda emas, foydalanuvchi unga yaqinlashganda tayyorlanadi. */
 function lazyVitrina(root) {
   const stage = root.querySelector(".vt-stage");
-  if (stage) whenNear(stage, "600px 0px", () => mountVitrina(root));
+  if (stage) whenNear(stage, "600px 0px", () => mountOnce(root));
+}
+function mountOnce(root) {
+  if (root.__h3d) return;
+  root.__h3d = true;
+  mountVitrina(root);
 }
 
 // ============================================================ ishga tushirish
@@ -474,4 +579,10 @@ if (heroOk) {
     mountHero(shown, m === "band" || m === "lost" ? m : "bg");
   }
 }
-document.querySelectorAll("[data-3d]").forEach(lazyVitrina);
+/* Telefon va saqlash rejimi (lib/motion.ts > __h3dTap): faqat «3D'da aylantirish» bosilgan vitrina. */
+if (window.__h3dTap) {
+  window.__h3dMount = mountOnce;
+  document.querySelectorAll("[data-3d][data-3d-ol]").forEach(mountOnce);
+} else {
+  document.querySelectorAll("[data-3d]").forEach(lazyVitrina);
+}
