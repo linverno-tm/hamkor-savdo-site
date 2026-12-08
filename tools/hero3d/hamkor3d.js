@@ -44,6 +44,7 @@ import {
 } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+import { mountTruck } from "./yuk.js";
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const fine = matchMedia("(pointer: fine)").matches;
@@ -611,4 +612,11 @@ if (window.__h3dTap) {
   document.querySelectorAll("[data-3d][data-3d-ol]").forEach(mountOnce);
 } else {
   document.querySelectorAll("[data-3d]").forEach(lazyVitrina);
+}
+// Yuk mashinasi (bosh sahifa, "Uyingizga olib boramiz") — bosh qism bilan bir xil shart:
+// kuchsiz qurilma, trafik tejash yoki kamaytirilgan harakatda rasm (poster) qoladi.
+if (heroOk) {
+  document.querySelectorAll("[data-yuk3d]").forEach((h) =>
+    whenNear(h, "500px 0px", () => mountTruck(h, { makeRenderer, loop })),
+  );
 }

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { branches } from "@/data/branches";
 import { site } from "@/data/site";
-import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
+import { TurRasm } from "@/components/ui/TurRasm";
 import { Yukl } from "@/components/ui/Yukl";
 import { muddatliBelgi } from "@/data/xizmatlar";
 import { TovarSorovOyna, sorovOch } from "@/components/sections/TovarSorov";
@@ -144,7 +144,7 @@ function KatalogCard({ p, vt = true }: { p: Item; vt?: boolean }) {
             ) : null}
           </span>
         ) : (
-          <PhotoPlaceholder className="aspect-[4/3]" caption={LABEL[p.category]} />
+          <TurRasm className="aspect-[4/3]" name={p.name} category={p.category} />
         )}
       </a>
       <div className="flex flex-1 flex-col p-5">

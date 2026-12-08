@@ -1863,3 +1863,103 @@ footer a:not(.btn) {
     }
   }
 }
+
+/* ---------- Tovar turi chizmasi (components/ui/TurRasm.tsx) ----------
+   Rasmi yo'q kartada logotip o'rnida. Jonli qism karta ustiga kelganda (yoki
+   klaviatura bilan tanlanganda) o'ynaydi; sensorli ekranda — karta chiqqanda
+   ikki marta. Harakat kamaytirilgan bo'lsa — yo'q. */
+.tr-svg { width: min(62%, 190px); height: auto; color: rgba(255, 255, 255, 0.92); overflow: visible; }
+.tr .b { fill: rgba(255, 255, 255, 0.08); }
+.tr .p { fill: var(--purple); }
+.tr .y { fill: var(--yellow); }
+.tr .yl { stroke: var(--yellow); }
+.tr [class*="a-"] { transform-box: fill-box; transform-origin: center; }
+.tr .a-door { transform-origin: left center; }
+.tr .a-flame > *, .tr .a-sway { transform-box: fill-box; transform-origin: center bottom; }
+.tr .a-needle { transform-origin: left bottom; }
+.tr .a-pop { transform-origin: left bottom; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.card:hover, .card:focus-within, .tr-host:hover) .tr [class*="a-"],
+  :is(.card:hover, .card:focus-within, .tr-host:hover) .tr [class*="a-"] > *,
+  .tr.tr-play [class*="a-"],
+  .tr.tr-play [class*="a-"] > * {
+    animation-iteration-count: infinite;
+  }
+  :is(.card:hover, .card:focus-within, .tr-host:hover) .tr .a-spin, .tr.tr-play .a-spin { animation-name: tr-spin; animation-duration: 1.1s; animation-timing-function: linear; }
+  :is(.card:hover, .card:focus-within, .tr-host:hover) .tr .a-door, .tr.tr-play .a-door { animation-name: tr-door; animation-duration: 2.6s; animation-timing-function: ease-in-out; }
+  :is(.card:hover, .card:focus-within, .tr-host:hover) .tr .a-glow, .tr.tr-play .a-glow { animation-name: tr-glow; animation-duration: 1.6s; }
+  :is(.card:hover, .card:focus-within, .tr-host:hover) .tr .a-steam > *, .tr.tr-play .a-steam > * { animation-name: tr-steam; animation-duration: 1.8s; animation-timing-function: ease-out; }
+  :is(.card:hover, .card:focus-within, .tr-host:hover) .tr .a-flame > *, .tr.tr-play .a-flame > * { animation-name: tr-flame; animation-duration: 0.5s; animation-direction: alternate; }
+  :is(.card:hover, .card:focus-within, .tr-host:hover) .tr .a-air > *, .tr.tr-play .a-air > *,
+  :is(.card:hover, .card:focus-within, .tr-host:hover) .tr .a-wave > *, .tr.tr-play .a-wave > * { animation-name: tr-wave; animation-duration: 1.2s; }
+  :is(.card:hover, .card:focus-within, .tr-host:hover) .tr .a-pop, .tr.tr-play .a-pop { animation-name: tr-pop; animation-duration: 1.8s; }
+  :is(.card:hover, .card:focus-within, .tr-host:hover) .tr .a-blink, .tr.tr-play .a-blink { animation-name: tr-blink; animation-duration: 1s; animation-timing-function: steps(1); }
+  :is(.card:hover, .card:focus-within, .tr-host:hover) .tr .a-twinkle, .tr.tr-play .a-twinkle { animation-name: tr-twinkle; animation-duration: 1.4s; }
+  :is(.card:hover, .card:focus-within, .tr-host:hover) .tr .a-bounce, .tr.tr-play .a-bounce,
+  :is(.card:hover, .card:focus-within, .tr-host:hover) .tr .a-beat, .tr.tr-play .a-beat { animation-name: tr-beat; animation-duration: 0.8s; }
+  :is(.card:hover, .card:focus-within, .tr-host:hover) .tr .a-suck > *, .tr.tr-play .a-suck > * { animation-name: tr-suck; animation-duration: 1.1s; animation-timing-function: ease-in; }
+  :is(.card:hover, .card:focus-within, .tr-host:hover) .tr .a-needle, .tr.tr-play .a-needle { animation-name: tr-needle; animation-duration: 1.6s; animation-direction: alternate; animation-timing-function: ease-in-out; }
+  :is(.card:hover, .card:focus-within, .tr-host:hover) .tr .a-sway, .tr.tr-play .a-sway { animation-name: tr-sway; animation-duration: 1.6s; animation-direction: alternate; animation-timing-function: ease-in-out; }
+  :is(.card:hover, .card:focus-within, .tr-host:hover) .tr .a-z > *, .tr.tr-play .a-z > * { animation-name: tr-z; animation-duration: 2s; }
+  :is(.card:hover, .card:focus-within, .tr-host:hover) .tr .a-drop, .tr.tr-play .a-drop { animation-name: tr-drop; animation-duration: 1.1s; animation-timing-function: ease-in; }
+  :is(.card:hover, .card:focus-within, .tr-host:hover) .tr .a-speed > *, .tr.tr-play .a-speed > * { animation-name: tr-speed; animation-duration: 0.7s; }
+  @media (hover: none) {
+    .tr .a-spin { animation: tr-spin 1.1s linear 2; }
+    .tr .a-door { animation: tr-door 2.6s ease-in-out 1; }
+    .tr .a-glow { animation: tr-glow 1.6s 1 both; }
+    .tr .a-steam > *, .tr .a-air > *, .tr .a-wave > * { animation: tr-wave 1.2s 2; }
+    .tr .a-twinkle { animation: tr-twinkle 1.4s 2; }
+    .tr .a-pop { animation: tr-pop 1.8s 1; }
+  }
+  .tr :is(.a-steam, .a-air, .a-wave, .a-suck, .a-z, .a-speed) > :nth-child(2) { animation-delay: 0.25s; }
+  .tr :is(.a-steam, .a-air, .a-wave, .a-suck, .a-z, .a-speed) > :nth-child(3) { animation-delay: 0.5s; }
+  .tr :is(.a-wave) > :nth-child(4) { animation-delay: 0.25s; }
+  .tr .a-twinkle.k1 { animation-delay: 0.45s; }
+  .tr .a-twinkle.k2 { animation-delay: 0.9s; }
+}
+@keyframes tr-spin { to { transform: rotate(360deg); } }
+@keyframes tr-door { 0%, 100% { transform: scaleX(1); } 35%, 70% { transform: scaleX(0.18); } }
+@keyframes tr-glow { 0% { opacity: 0.25; } 10% { opacity: 0.9; } 16% { opacity: 0.4; } 26%, 100% { opacity: 1; } }
+@keyframes tr-steam { 0% { opacity: 0; transform: translateY(6px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px); } }
+@keyframes tr-flame { from { transform: scale(0.9, 0.85); } to { transform: scale(1.05, 1.2); } }
+@keyframes tr-wave { 0% { opacity: 0.15; } 50% { opacity: 1; } 100% { opacity: 0.15; } }
+@keyframes tr-pop { 0% { transform: scale(0); } 18% { transform: scale(1.12); } 26%, 100% { transform: scale(1); } }
+@keyframes tr-blink { 50% { opacity: 0; } }
+@keyframes tr-twinkle { 0%, 100% { transform: scale(0.4) rotate(0deg); opacity: 0.5; } 50% { transform: scale(1.25) rotate(45deg); opacity: 1; } }
+@keyframes tr-beat { 50% { transform: translateY(-3px) scale(1.08); } }
+@keyframes tr-suck { 0% { opacity: 1; transform: translate(0, 0); } 100% { opacity: 0; transform: translate(-22px, -4px); } }
+@keyframes tr-needle { from { transform: rotate(-70deg); } to { transform: rotate(20deg); } }
+@keyframes tr-sway { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+@keyframes tr-z { 0% { opacity: 0; transform: translate(0, 4px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translate(6px, -8px); } }
+@keyframes tr-drop { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(14px); } }
+@keyframes tr-speed { 0% { opacity: 1; transform: translateX(0); } 100% { opacity: 0; transform: translateX(-12px); } }
+
+/* Tur chizmasi: «namuna» yozuvi va ekranga kirgandagi yengil harakat (08.12). Hover'dagi jonli qism — yuqorida.
+   Faqat transform/opacity; kamaytirilgan harakat va saqlash rejimida qotib turadi. */
+.tr-namuna {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.14);
+  color: rgb(255 255 255 / 0.85);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  pointer-events: none;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-lite]) .card .tr-svg {
+      animation: tr-kir linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+    @keyframes tr-kir {
+      from { translate: 0 12px; rotate: -3deg; opacity: 0.35; }
+      to { translate: 0 0; rotate: 0deg; opacity: 1; }
+    }
+  }
+}

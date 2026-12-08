@@ -13,6 +13,7 @@ import { Muddatlar, XizmatlarRoyxati } from "@/components/sections/Xizmat";
 import { TovarTugmalar, VideoSharh } from "@/components/sections/TovarSahifa";
 import { Aylana } from "@/components/ui/Aylana";
 import { QisqaVideo } from "@/components/ui/QisqaVideo";
+import { TovarRasmSahifa } from "@/components/ui/TovarRasmSahifa";
 
 /**
  * MAHSULOT SAHIFASI SHABLONI (07.12.2026). To'g'ridan-to'g'ri ochilmaydi (.htaccess -> 404, robots.txt).
@@ -76,16 +77,9 @@ export default function Page() {
                 rasmga «uchib o'tish» — View Transitions (#5, app/globals.css). */}
             <div className="tv-galereya">
               <div className="tv-slaydlar">
-                <div id="g-foto" className="tv-slayd tv-rasm">
-                  <img
-                    src={T("IMG")}
-                    width={640}
-                    height={480}
-                    alt={T("NOM")}
-                    decoding="async"
-                    fetchPriority="high"
-                    style={{ viewTransitionName: `tv-${T("ID")}` }}
-                  />
+                {/* Asosiy foto: rasmi yo'q tovarda tur chizmasi (TovarRasmSahifa, «namuna» belgisi bilan). */}
+                <div id="g-foto" className="tv-slayd tv-rasm" style={{ viewTransitionName: `tv-${T("ID")}` }}>
+                  <TovarRasmSahifa img={T("IMG")} name={T("NOM")} cat={T("CAT")} />
                 </div>
                 <div id="g-foto2" className={`tv-slayd tv-rasm ${T("FOTO2C")}`}>
                   <img src={T("FOTO2")} width={640} height={480} alt={T("NOM")} loading="lazy" decoding="async" />

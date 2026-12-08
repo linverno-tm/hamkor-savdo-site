@@ -6,8 +6,8 @@ import { Yukl } from "@/components/ui/Yukl";
  * "Do'kondan uyingizgacha" — muddatli to'lov hikoyasi, so'z emas, rasm bilan.
  *
  * 1) Yo'l: do'kon → hujjat → uy. Kompyuterda yo'l gorizontal, telefonda
- *    tik. Yuk mashinasi sahifa aylantirilganda yo'l bo'ylab yuradi
- *    (CSS scroll-driven animation; qo'llamaydigan brauzerda — uy oldida turadi).
+ *    tik. Ustida katta 3D yuk mashinasi (egasi 08.12: bitta, tepada) — kichik
+ *    SVG mashina olib tashlandi.
  * 2) Taqvim: mahsulot "bugun" uyda (yongan uy), to'lov esa oylarga bo'lingan —
  *    ekranga kirganda derazalar birin-ketin yonadi (lib/motion.ts > data-m).
  *    Summa yoki foiz ko'rsatilmaydi: oylik to'lov mahsulot va muddatga bog'liq
@@ -26,18 +26,51 @@ export function UyYol() {
           Do&apos;kondan uyingizgacha — uch qadam
         </h2>
 
+        {/* Katta yuk mashinasi — kechki yo'lda HAMKOR SAVDO belgisi bilan (egasi 08.12).
+            3D: tools/hero3d/yuk.js (sahifa bo'shaganda, blok yaqinlashganda). Undan oldin,
+            kuchsiz qurilmada va harakat kamaytirilganda — shu chizma. Bezak: matn yuqorida. */}
+        <div className="yuk" data-yuk3d="" aria-hidden="true">
+          <svg className="yuk-poster" viewBox="0 0 960 420" preserveAspectRatio="xMidYMid slice">
+            <rect width="960" height="420" fill="#1c0f2e" />
+            <path d="M0 250h60v-70h50v70h40v-110h70v110h50v-60h60v60h90v-90h60v90h70v-130h80v130h60v-80h60v80h70v-50h90v50h50" fill="#2b1842" />
+            <rect y="300" width="960" height="120" fill="#2a1d3a" />
+            <rect y="306" width="960" height="4" fill="#ffffff" opacity=".6" />
+            <path d="M40 372h90M220 372h90M400 372h90M580 372h90M760 372h90" stroke="#dfd01f" strokeWidth="5" />
+            <ellipse cx="470" cy="330" rx="300" ry="16" fill="#000" opacity=".45" />
+            <g transform="translate(200 110)">
+              <rect x="0" y="0" width="360" height="190" rx="6" fill="#f6f3fa" />
+              <rect x="0" y="168" width="360" height="22" fill="#5a3089" />
+              <rect x="0" y="162" width="360" height="6" fill="#dfd01f" />
+              <svg x="26" y="40" width="250" height="68" viewBox="0 0 1064 289" fill="#5a3089">
+                <use href="#hs-logo-mark" />
+                <use href="#hs-logo-word" />
+              </svg>
+              <path d="M364 48h96q14 0 22 12l38 62v80H364Z" fill="#5a3089" />
+              <path d="M392 64h66q8 0 12 7l28 47h-106Z" fill="#140a22" />
+              <rect x="508" y="150" width="14" height="20" rx="3" fill="#fff6c8" />
+              <rect x="0" y="200" width="520" height="12" fill="#1b1622" />
+              <g fill="#141118">
+                <circle cx="80" cy="218" r="34" />
+                <circle cx="430" cy="218" r="34" />
+              </g>
+              <g fill="#c9c4d4">
+                <circle cx="80" cy="218" r="18" />
+                <circle cx="430" cy="218" r="18" />
+              </g>
+            </g>
+          </svg>
+          <span className="yuk-yukl">3D yuklanmoqda</span>
+          {/* Mashina qaysi qadamda — sahnaning o'zida (pastdagi uch qadam bilan birga yonadi). */}
+          <ol className="yuk-q">
+            <li><b>1</b><span>Tanlaysiz</span></li>
+            <li><b>2</b><span>Pasport va karta</span></li>
+            <li><b>3</b><span>Uyingizga olib boramiz</span></li>
+          </ol>
+        </div>
+
         <div className="yol" data-m="">
-        {/* Yo'l va yuk mashinasi — bezak. */}
+        {/* Yo'l — bezak (yuk mashinasi yuqorida, 3D). */}
         <div className="yol-road" aria-hidden="true">
-          <span className="yol-truck">
-            <svg viewBox="0 0 64 36">
-              <path className="t-kuzov" d="M2 4h36v24H2z" />
-              <path className="t-kabina" d="M38 12h13l9 9v7H38z" />
-              <path className="t-oyna" d="M42 15h8l5 6H42z" />
-              <circle className="t-g" cx="14" cy="29" r="5" />
-              <circle className="t-g" cx="49" cy="29" r="5" />
-            </svg>
-          </span>
         </div>
           <ol className="yol-list">
           <li className="yol-step">

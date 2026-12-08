@@ -67,16 +67,23 @@ d.addEventListener('click',function(e){
    kamaytirilgan harakatda o'chiq (window.__h3dHero=false); vitrina WebGL bo'lsa ishlaydi,
    bo'lmasa rasmlar qoladi. */
 function h3d(){
-  if(!d.querySelector('[data-hero3d],[data-3d]'))return;
+  if(!d.querySelector('[data-hero3d],[data-3d],[data-yuk3d]'))return;
   try{var g=d.createElement('canvas');if(!(g.getContext('webgl2')||g.getContext('webgl')))return;}catch(e){return;}
   var mem=navigator.deviceMemory||4,cores=navigator.hardwareConcurrency||4;
   /* data-lite — app/layout.tsx (trafik tejash, 2G/3G, kamaytirilgan harakat). */
   var lite=de.getAttribute('data-lite')==='tarmoq';
   if(lite&&!d.querySelector('[data-3d]'))return;
   window.__h3dHero=!(de.hasAttribute('data-lite')||mem<3||cores<4);
-  var gone=false,go=function(){if(gone)return;gone=true;var s=d.createElement('script');s.type='module';s.src='${H3D_SRC}';d.head.appendChild(s);};
+  /* Yuk mashinasi (UyYol): 3D shu qurilmada yuklanadigan bo'lsa — chizma ustida «3D yuklanmoqda»
+     belgisi (3D tayyor bo'lganda .is-3d uni yashiradi; yuklanmasa 25 s da o'zi ketadi). */
+  var wait=window.__h3dHero?d.querySelectorAll('[data-yuk3d]'):[];
+  var unwait=function(){for(var i=0;i<wait.length;i++)wait[i].classList.remove('yuk-wait');};
+  for(var i=0;i<wait.length;i++)wait[i].classList.add('yuk-wait');
+  if(wait.length)setTimeout(unwait,25000);
+  var gone=false,go=function(){if(gone)return;gone=true;var s=d.createElement('script');s.type='module';s.src='${H3D_SRC}';s.onerror=unwait;d.head.appendChild(s);};
   /* Telefon va saqlash rejimi (dizayn tadqiqoti #2, 08.12): 3D vitrina o'zi yuklanmaydi — poster va
-     «3D'da aylantirish» tugmasi turadi, yadro (~150 KB) va model faqat bosilganda keladi. */
+     «3D'da aylantirish» tugmasi turadi, yadro (~150 KB) va model faqat bosilganda keladi. Bosh qism
+     sahnasi va yuk mashinasi (__h3dHero) bo'lsa — yadro odatdagidek yuklanadi, vitrina baribir bosilganda. */
   var tap=de.hasAttribute('data-lite')||(window.matchMedia&&matchMedia('(pointer: coarse)').matches)||innerWidth<768;
   window.__h3dTap=tap;
   if(tap){
@@ -84,7 +91,7 @@ function h3d(){
     d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-3d-och]');if(!b)return;
       var r=b.closest('[data-3d]');if(!r)return;r.setAttribute('data-3d-ol','');b.setAttribute('aria-busy','true');
       if(window.__h3dMount)window.__h3dMount(r);else go();});
-    if(!window.__h3dHero||!d.querySelector('[data-hero3d]'))return;
+    if(!window.__h3dHero||!d.querySelector('[data-hero3d],[data-yuk3d]'))return;
   }
   /* load'dan 3 s keyin: statik sahifada load ~0,3 s da keladi, 165 KB yadro darhol so'ralsa
      PSI uni LCP zanjiriga qo'shadi (28.10: matn LCP 2,9–3,5 s, «render delay» 2,5 s). */
@@ -92,6 +99,36 @@ function h3d(){
   if(d.readyState==='complete')idle();else addEventListener('load',idle);
 }
 if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',h3d);else h3d();
+/* "Do'kondan uyingizgacha" (components/uy/UyYol.tsx): yuk mashinasi hikoyasi va uch qadam birga.
+   Hikoya skrollga bog'liq EMAS (egasi 08.12: "tez scroll qilganda jarayonni sezish imkonsiz") —
+   sahna yarmidan ko'pi ekranda turgan paytda o'z vaqtida o'ynaydi, ko'rinmasa to'xtaydi:
+   1 — tanlaysiz (3 s), 2 — pasport va karta (3 s), 3 — mashina uyga yetadi (4 s),
+   yakuniy holat 3 s, keyin boshidan (sahna bir lahza qorayadi). p (0..1) — hikoya nuqtasi:
+   window.__yolP (3D: tools/hero3d/yuk.js), --yol-p (qadamlar orasidagi chiziq); __yolReset —
+   qaytadan boshlanganini 3D ga bildiradi. Harakat kamaytirilgan bo'lsa — yakuniy holat, harakatsiz.
+   JS bo'lmasa — oddiy uch qadam. */
+function yol(){
+  var sec=d.getElementById('muddatli-tolov');if(!sec)return;
+  var st=sec.querySelector('.yuk');if(!st)return;
+  var li=sec.querySelectorAll('.yol-step,.yuk-q li'),last='';
+  var put=function(p){window.__yolP=p;
+    var q=p<0.34?1:p<0.62?2:3,end=p>=0.999,k=q+(end?'e':'')+Math.round(p*200);if(k===last)return;last=k;
+    sec.style.setProperty('--yol-p',p.toFixed(3));sec.setAttribute('data-qadam',String(q));
+    for(var i=0;i<li.length;i++){var n=i%3+1;li[i].classList.toggle('is-now',n===q&&!end);li[i].classList.toggle('is-done',n<q||end);}};
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){put(1);return;}
+  /* [vaqt (s), p] tayanch nuqtalari; oraliqda chiziqli. */
+  var K=[[0,0],[3,0.33],[3.01,0.34],[6,0.61],[6.01,0.62],[10,1],[13,1]],T=13,t=0,run=false,vis=false,prev=0;
+  var at=function(x){for(var i=1;i<K.length;i++){if(x<=K[i][0]){var a=K[i-1],b=K[i];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);}}return 1;};
+  var tick=function(now){if(!run)return;var dt=Math.min(0.1,(now-prev)/1000);prev=now;t+=dt;
+    if(t>=T){t=0;window.__yolReset=(window.__yolReset||0)+1;st.classList.add('yuk-qayta');setTimeout(function(){st.classList.remove('yuk-qayta');},450);}
+    put(at(t));requestAnimationFrame(tick);};
+  var go=function(){if(run||!vis||d.hidden)return;run=true;prev=performance.now();requestAnimationFrame(tick);};
+  put(0);
+  if(!('IntersectionObserver' in window)){vis=true;go();return;}
+  new IntersectionObserver(function(es){vis=es[0].isIntersecting;if(vis)go();else run=false;},{threshold:0.5}).observe(st);
+  d.addEventListener('visibilitychange',function(){if(d.hidden)run=false;else go();});
+}
+if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',yol);else yol();
 /* Sayt ichida boshqa sahifaga o'tilmoqda — keyingi <main> yumshoq kirsin
    (app/globals.css > page-in). Ilk yuklanishda yo'q: LCP buzilmasin. */
 d.addEventListener('click',function(e){
