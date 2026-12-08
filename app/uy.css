@@ -1908,43 +1908,11 @@ html[data-ab-tel-forma="b"] .uh-form-wrap {
   }
 }
 
-/* To'xtab turuvchi hikoya (lib/motion.ts > yol). Faqat .yol-pinned bo'lsa. */
-.yol-pin-sp {
-  display: none;
+/* Hikoya boshidan takrorlanganda sahna bir lahza qorayadi (lib/motion.ts > yol). */
+.yuk canvas,
+.yuk-poster {
+  transition: opacity 0.35s ease;
 }
-.uy-sec.yol-pinned .yol-stick {
-  position: sticky;
-  top: var(--pin-top, 88px);
-}
-.uy-sec.yol-pinned .yol-pin-sp {
-  display: block;
-  height: 150vh;
-}
-.uy-sec.yol-pinned .yuk {
-  height: min(clamp(230px, 34vw, 440px), 44vh);
-  margin-bottom: clamp(20px, 3vw, 36px);
-}
-/* Ixcham: rasmlar kichikroq; telefonda qadam izohlari ham yashirin (sig'ishi uchun). */
-@media (max-width: 899px) {
-  .uy-sec.yol-ixcham .yol-d {
-    display: none;
-  }
-  .uy-sec.yol-ixcham .yol-list {
-    gap: 14px;
-  }
-  .uy-sec.yol-ixcham .yol-step {
-    grid-template-columns: 76px 1fr;
-  }
-  .uy-sec.yol-ixcham .yol-pic {
-    width: 76px;
-  }
-}
-@media (min-width: 900px) {
-  .uy-sec.yol-ixcham .yol-pic {
-    width: min(100%, 150px);
-    margin-bottom: 12px;
-  }
-  .uy-sec.yol-ixcham .yol-t {
-    font-size: 32px;
-  }
+.yuk.yuk-qayta canvas {
+  opacity: 0;
 }

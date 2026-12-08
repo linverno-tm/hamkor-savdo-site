@@ -7,7 +7,7 @@
  * #hs-logo-mark / #hs-logo-word yo'llaridan chiziladi — logo nusxalanmaydi).
  *
  * Harakat — pastdagi uch qadam bilan bitta hikoya (egasi 08.12: "ikkalasi bir-biriga bog'liq"):
- * sahifa aylantirilgan sari (lib/motion.ts > yol, window.__yolP) do'kondan quti yuklanadi (1),
+ * sahna ko'ringanda o'z vaqtida (lib/motion.ts > yol, window.__yolP; skrollga bog'liq emas) do'kondan quti yuklanadi (1),
  * mashina ustida pasport va karta tasdiqlanadi (2), mashina yo'lga chiqib uyga yetadi va
  * derazada chiroq yonadi (3). Pastdagi qadamlar va ular orasidagi chiziq shu bilan birga yonadi.
  * G'ildiraklar bosib o'tilgan yo'lga mos aylanadi; tegilganda faralar yonib-o'chadi.
@@ -490,7 +490,7 @@ const smooth = (a, b, x) => {
   return t * t * (3 - 2 * t);
 };
 
-/* Hikoya (p — lib/motion.ts > yol, sahifa aylantirilishi):
+/* Hikoya (p — lib/motion.ts > yol, vaqt bo'yicha ~13 s, takrorlanadi):
    0–0,34  1-qadam: mashina do'kon oldida, quti do'kondan mashinaga yuklanadi;
    0,34–0,62  2-qadam: mashina ustida pasport va karta, keyin tasdiq belgisi;
    0,62–1  3-qadam: mashina yo'lga chiqib uyga yetadi, deraza yonadi, faralar "salom" beradi. */
@@ -640,13 +640,19 @@ export function mountTruck(host, { makeRenderer, loop }) {
   let tx = -2;
   let vel = 0;
   let arrived = p >= 0.95;
+  let resets = window.__yolReset || 0;
   let prev = performance.now();
 
   const play = loop(host, (now) => {
     const dt = Math.min(0.05, (now - prev) / 1000);
     prev = now;
     p = reduce ? p : window.__yolP || 0;
-    const k = Math.min(1, dt * (reduce ? 60 : 3.2));
+    let k = Math.min(1, dt * (reduce ? 60 : 3.2));
+    // Hikoya boshidan boshlandi — mashina va kamera do'kon oldiga sakraydi (orqaga yurmaydi).
+    if ((window.__yolReset || 0) !== resets) {
+      resets = window.__yolReset || 0;
+      k = 1;
+    }
 
     // Mashina: 3-qadamda yo'lga chiqadi; skroll sakrasa ham yumshoq yuradi (g'ildirak shunga mos).
     const target = ROUTE * smooth(0.62, 0.95, p);

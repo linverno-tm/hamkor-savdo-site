@@ -75,35 +75,33 @@ function h3d(){
 }
 if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',h3d);else h3d();
 /* "Do'kondan uyingizgacha" (components/uy/UyYol.tsx): yuk mashinasi hikoyasi va uch qadam birga.
-   Sahna + qadamlar (.yol-stick) ekranda to'xtab turadi (.yol-pinned), mijoz ostidagi bo'sh
-   yo'lakni (.yol-pin-sp) aylantirgan sari p 0 → 1: 1 — tanlaysiz (0–0,34), 2 — pasport va karta
-   (0,34–0,62), 3 — yetkazish; oxirgi qismda yakuniy holat ko'rinib turadi, keyin sahifa davom etadi.
-   Ekranga sig'masa — avval ixcham (.yol-ixcham: qadam izohlari yashiriladi), baribir sig'masa —
-   to'xtatmasdan, sahna ekranda turgan vaqtga bog'lanadi. window.__yolP — 3D (tools/hero3d/yuk.js);
-   --yol-p — qadamlar orasidagi chiziq. JS bo'lmasa — oddiy uch qadam. */
+   Hikoya skrollga bog'liq EMAS (egasi 08.12: "tez scroll qilganda jarayonni sezish imkonsiz") —
+   sahna yarmidan ko'pi ekranda turgan paytda o'z vaqtida o'ynaydi, ko'rinmasa to'xtaydi:
+   1 — tanlaysiz (3 s), 2 — pasport va karta (3 s), 3 — mashina uyga yetadi (4 s),
+   yakuniy holat 3 s, keyin boshidan (sahna bir lahza qorayadi). p (0..1) — hikoya nuqtasi:
+   window.__yolP (3D: tools/hero3d/yuk.js), --yol-p (qadamlar orasidagi chiziq); __yolReset —
+   qaytadan boshlanganini 3D ga bildiradi. Harakat kamaytirilgan bo'lsa — yakuniy holat, harakatsiz.
+   JS bo'lmasa — oddiy uch qadam. */
 function yol(){
   var sec=d.getElementById('muddatli-tolov');if(!sec)return;
-  var pin=sec.querySelector('.yol-pin'),sk=sec.querySelector('.yol-stick'),sp=sec.querySelector('.yol-pin-sp'),st=sec.querySelector('.yuk');
-  if(!pin||!sk||!sp||!st)return;
-  var li=sec.querySelectorAll('.yol-step,.yuk-q li'),hd=d.querySelector('[data-site-header]'),tk=false,last='',top=0,pinned=false;
-  var fit=function(){
-    var vh=innerHeight||800;top=Math.round((hd?hd.getBoundingClientRect().bottom:0)+12);
-    sec.classList.remove('yol-ixcham');sec.classList.add('yol-pinned');
-    if(sk.offsetHeight+top+8>vh)sec.classList.add('yol-ixcham');
-    pinned=sk.offsetHeight+top+8<=vh;sec.classList.toggle('yol-pinned',pinned);
-    sec.style.setProperty('--pin-top',top+'px');last='';
-  };
-  var upd=function(){tk=false;var vh=innerHeight||800,p;
-    if(pinned){p=(top-pin.getBoundingClientRect().top)/Math.max(1,sp.offsetHeight*0.85);}
-    else{var a=st.getBoundingClientRect();p=(vh*0.72-a.top)/Math.max(1,a.height+vh*0.3);}
-    p=p<0?0:p>1?1:p;window.__yolP=p;
-    var q=p<0.34?1:p<0.62?2:3,end=p>=0.97,k=q+(end?'e':'')+Math.round(p*200);if(k===last)return;last=k;
+  var st=sec.querySelector('.yuk');if(!st)return;
+  var li=sec.querySelectorAll('.yol-step,.yuk-q li'),last='';
+  var put=function(p){window.__yolP=p;
+    var q=p<0.34?1:p<0.62?2:3,end=p>=0.999,k=q+(end?'e':'')+Math.round(p*200);if(k===last)return;last=k;
     sec.style.setProperty('--yol-p',p.toFixed(3));sec.setAttribute('data-qadam',String(q));
     for(var i=0;i<li.length;i++){var n=i%3+1;li[i].classList.toggle('is-now',n===q&&!end);li[i].classList.toggle('is-done',n<q||end);}};
-  var on=function(){if(!tk){tk=true;requestAnimationFrame(upd);}};
-  addEventListener('scroll',on,{passive:true});
-  addEventListener('resize',function(){fit();on();});
-  fit();upd();
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){put(1);return;}
+  /* [vaqt (s), p] tayanch nuqtalari; oraliqda chiziqli. */
+  var K=[[0,0],[3,0.33],[3.01,0.34],[6,0.61],[6.01,0.62],[10,1],[13,1]],T=13,t=0,run=false,vis=false,prev=0;
+  var at=function(x){for(var i=1;i<K.length;i++){if(x<=K[i][0]){var a=K[i-1],b=K[i];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);}}return 1;};
+  var tick=function(now){if(!run)return;var dt=Math.min(0.1,(now-prev)/1000);prev=now;t+=dt;
+    if(t>=T){t=0;window.__yolReset=(window.__yolReset||0)+1;st.classList.add('yuk-qayta');setTimeout(function(){st.classList.remove('yuk-qayta');},450);}
+    put(at(t));requestAnimationFrame(tick);};
+  var go=function(){if(run||!vis||d.hidden)return;run=true;prev=performance.now();requestAnimationFrame(tick);};
+  put(0);
+  if(!('IntersectionObserver' in window)){vis=true;go();return;}
+  new IntersectionObserver(function(es){vis=es[0].isIntersecting;if(vis)go();else run=false;},{threshold:0.5}).observe(st);
+  d.addEventListener('visibilitychange',function(){if(d.hidden)run=false;else go();});
 }
 if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',yol);else yol();
 /* Sayt ichida boshqa sahifaga o'tilmoqda — keyingi <main> yumshoq kirsin
