@@ -14,6 +14,9 @@ import { UyYol } from "@/components/uy/UyYol";
 import { UyYonalish } from "@/components/uy/UyYonalish";
 import { UyFiliallar } from "@/components/uy/UyFiliallar";
 import { UyIshonch } from "@/components/uy/UyIshonch";
+import { UySoz } from "@/components/uy/UySoz";
+import { UyBolimlar } from "@/components/uy/UyBolimlar";
+import { KirSahna } from "@/components/sections/KirSahna";
 import "./uy.css";
 
 /** "8:00–18:00" -> {opens:"08:00", closes:"18:00"} — schema.org soat qatori uchun. */
@@ -109,9 +112,13 @@ export default function Home() {
             va to'lov taqvimi → yo'nalishlar → (aksiya va katalog — admin
             to'ldirsa) → filiallar xaritasi → ishonch → ariza → savollar.
             Skip-link Header ichida (#asosiy). */}
+        <UyBolimlar />
         <UyHero />
         <UyYol />
         <UyYonalish />
+        {/* 08.12 dizayn tadqiqoti: «HAMKOR» so'z-maskasi (#1) va bitta qahramon sahna — kir mashina eshigi (#17). */}
+        <UySoz />
+        <KirSahna />
         <Promotions />
         <Catalog />
         <UyFiliallar />

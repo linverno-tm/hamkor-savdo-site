@@ -2,6 +2,8 @@ import { site } from "@/data/site";
 import { content, Rich } from "@/lib/content";
 import { lavhalar } from "@/lib/kanal";
 import { Yukl } from "@/components/ui/Yukl";
+import { ScrubText } from "@/components/ui/ScrubText";
+import { cityList } from "@/data/branches";
 
 /**
  * Ishonch — o'ylab topilgan sharh yo'q, faqat tekshirsa bo'ladigan narsalar:
@@ -30,6 +32,13 @@ export function UyIshonch() {
           Haqiqiy do&apos;kon, haqiqiy mijozlar
         </h2>
 
+        {/* #4: bu ekrandagi yagona harakat — matn skroll bilan yorishadi (app/home-sections.css > .scrub).
+            Faqat tekshirsa bo'ladigan raqamlar, manbasi bilan. */}
+        <p className="scrub ish-scrub">
+          <ScrubText
+            text={`${reviews.source}da **${reviews.count} ta baho, o'rtacha ${rating}**. Instagram'da **${site.facts.instagramFollowers}** kuzatuvchi. **${site.facts.branchCount} ta filial** — ${cityList()}.`}
+          />
+        </p>
         <div className="ish" id="sharhlar">
           <a href={reviews.readUrl} target="_blank" rel="noopener noreferrer" className="ish-baho" data-m="">
             <span className="ish-num">{rating}</span>
@@ -50,7 +59,7 @@ export function UyIshonch() {
             <span className="ish-cap">Instagram&apos;da kuzatadi · @{site.instagram}</span>
           </a>
 
-          <ul className="ish-foto" data-m="" data-m-stagger>
+          <ul className="ish-foto">
             {PHOTOS.map((p) => (
               <li key={p.src} className="yk">
                 <Yukl />

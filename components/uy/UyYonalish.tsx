@@ -18,6 +18,7 @@ const ITEMS = [
     href: "/texnika",
     name: "Texnika",
     line: "Muzlatgich, kir yuvish mashinasi, oshxona texnikasi",
+    fakt: "O'rnatish bepul — Andijon viloyatida",
     photo: "texnika",
     alt: "Filialdagi maishiy texnika bo'limi",
     product: "muzlatgich",
@@ -29,6 +30,7 @@ const ITEMS = [
     href: "/mebel",
     name: "Mebel",
     line: "Yotoqxonadan oshxonagacha",
+    fakt: "Yig'ib, joyiga qo'yamiz — bepul",
     photo: "mebel",
     alt: "Filialdagi mebel bo'limi — oshxona stoli va o'rindiqlar",
     product: "divan",
@@ -40,6 +42,7 @@ const ITEMS = [
     href: "/tilla",
     name: "Tilla",
     line: "Sovchilik, to'y va muhim kunlar uchun",
+    fakt: "Turi va grammi bo'yicha katalog",
     photo: "tilla",
     alt: "Filialdagi zargarlik bo'limi peshtaxtasi",
     product: "uzuk",
@@ -51,6 +54,7 @@ const ITEMS = [
     href: "/skuter",
     name: "Skuter",
     line: "Bugun minib ketasiz",
+    fakt: "Shu kuni filialdan olib ketasiz",
     photo: "skuter",
     alt: "Skuter",
     product: "skuter",
@@ -70,8 +74,10 @@ export function UyYonalish() {
           Uyga nima kerak bo&apos;lsa
         </h2>
 
-        <ul className="yon" data-m="" data-m-stagger>
-          {ITEMS.map((it) => (
+        {/* Bento (#10): kartalar turli o'lchamda, har birida raqam va bitta fakt. Harakat yo'q (#4: «bir ekranda bitta
+            harakat» — bu ekranda jim). */}
+        <ul className="yon">
+          {ITEMS.map((it, n) => (
             <li key={it.id} className={`yon-i yon-i--${it.id}`}>
               <Link href={it.href} className="yon-a">
                 <span className="yon-uy yk" style={lqipStyle(it.photo)}>
@@ -98,9 +104,13 @@ export function UyYonalish() {
                   loading="lazy"
                   decoding="async"
                 />
+                <span className="yon-n" aria-hidden="true">
+                  {String(n + 1).padStart(2, "0")}
+                </span>
                 <span className="yon-txt">
                   <span className="yon-name">{it.name}</span>
                   <span className="yon-line">{it.line}</span>
+                  <span className="yon-fakt">{it.fakt}</span>
                 </span>
               </Link>
             </li>

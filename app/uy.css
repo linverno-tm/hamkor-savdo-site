@@ -1697,3 +1697,163 @@ html[data-ab-tel-forma="b"] .uh-form-wrap {
   height: 100%;
   object-fit: cover;
 }
+
+/* ================= 08.12 dizayn tadqiqoti — bosh sahifa ================= */
+
+/* #4 «bir ekranda bitta harakat»: bo'lim sarlavhasi maska ortidan ko'tariladi (faqat CSS, skrollga bog'liq).
+   Qo'llamagan brauzerda va kamaytirilgan harakatda — oddiy sarlavha. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .uy-page .u-h2 {
+      animation: u-h2-kotar linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    @keyframes u-h2-kotar {
+      from {
+        clip-path: inset(0 0 100% 0);
+        transform: translateY(0.35em);
+      }
+      to {
+        clip-path: inset(0 0 -0.2em 0);
+        transform: none;
+      }
+    }
+  }
+}
+
+/* #10 bento: raqam va bitta fakt. */
+.yon-a { position: relative; }
+.yon-n {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  z-index: 2;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.45);
+}
+.yon-fakt {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: var(--purple-50);
+  color: var(--purple);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+[data-theme="dark"] .yon-fakt { color: #d9c8f0; }
+
+/* #10 yon navigatsiya 01–04 — faqat matn chetidan joy qolgan keng ekranda (u-wrap 1280 px). */
+.ubol { display: none; }
+@media (min-width: 1560px) {
+  .ubol {
+    display: block;
+    position: fixed;
+    left: 18px;
+    top: 50%;
+    z-index: 30;
+    transform: translateY(-50%);
+  }
+  .ubol ol { display: grid; gap: 4px; }
+  .ubol a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    color: var(--ink-3);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .ubol-n { font-family: var(--font-display); font-size: 1rem; font-variant-numeric: tabular-nums; }
+  .ubol-t { opacity: 0; transform: translateX(-4px); transition: opacity var(--dur-1) var(--ease), transform var(--dur-1) var(--ease); }
+  .ubol:hover .ubol-t,
+  .ubol a[aria-current] .ubol-t,
+  .ubol a:focus-visible .ubol-t { opacity: 1; transform: none; }
+  .ubol a[aria-current] { color: var(--purple); }
+  .ubol a[aria-current] .ubol-n::after { content: ""; display: inline-block; width: 14px; height: 2px; margin-left: 6px; vertical-align: middle; background: var(--yellow); }
+}
+
+/* #1 «HAMKOR» so'z-maskasi: harflar ichida savdo zali surati. */
+.usoz { padding: clamp(48px, 8vw, 110px) 0 clamp(24px, 4vw, 48px); overflow: hidden; }
+.usoz-soz {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 25.5vw;
+  line-height: 0.82;
+  letter-spacing: -0.01em;
+  color: var(--purple);
+  user-select: none;
+}
+.usoz-soz::before { content: attr(data-soz); }
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .usoz-soz {
+    color: transparent;
+    background:
+      linear-gradient(rgb(90 48 137 / 0.42), rgb(90 48 137 / 0.42)),
+      url("/filiallar/shahrixon-ozodbek/zal-7-960.webp") center 40% / cover no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .usoz-soz {
+      animation: usoz-sur linear both;
+      animation-timeline: view();
+    }
+    @keyframes usoz-sur {
+      from { background-position: center 40%, center 10%; }
+      to { background-position: center 40%, center 90%; }
+    }
+  }
+}
+.usoz-pas { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-top: 18px; }
+.usoz-h { font-size: clamp(1.25rem, 2.4vw, 1.75rem); font-weight: 700; color: var(--ink); }
+.usoz-izoh { font-size: 0.8125rem; color: var(--ink-3); }
+
+/* #17 kir mashina sahnasi: sticky, skroll -> kadr. */
+.ks { position: relative; height: 240vh; }
+.ks-sticky { position: sticky; top: 0; display: grid; align-items: center; min-height: 100vh; min-height: 100svh; overflow: hidden; }
+.ks-grid { display: grid; gap: 20px; align-items: center; }
+@media (min-width: 900px) { .ks-grid { grid-template-columns: 0.85fr 1.15fr; gap: 40px; } }
+.ks-h2 { font-family: var(--font-display); font-size: clamp(40px, 6.5vw, 84px); line-height: 0.95; color: var(--ink); }
+.ks-h2 span { color: var(--purple); }
+.ks-qadam { margin: 22px 0 26px; display: grid; gap: 10px; counter-reset: ks; }
+.ks-qadam li { position: relative; padding-left: 34px; font-size: 1.0625rem; color: var(--ink-3); transition: color var(--dur-2) var(--ease); }
+.ks-qadam li::before { counter-increment: ks; content: counter(ks); position: absolute; left: 0; top: -1px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 999px; border: 2px solid var(--line); font-size: 0.75rem; font-weight: 700; }
+.ks:not([data-qadam]) .ks-qadam li,
+.ks[data-qadam="0"] .ks-qadam li[data-n="0"],
+.ks[data-qadam="1"] .ks-qadam li[data-n="1"],
+.ks[data-qadam="2"] .ks-qadam li[data-n="2"],
+.ks[data-holat="statik"] .ks-qadam li { color: var(--ink); }
+.ks[data-qadam="0"] .ks-qadam li[data-n="0"]::before,
+.ks[data-qadam="1"] .ks-qadam li[data-n="1"]::before,
+.ks[data-qadam="2"] .ks-qadam li[data-n="2"]::before { border-color: var(--yellow); background: var(--yellow); color: #1a1130; }
+.ks-kadr { position: relative; aspect-ratio: 4 / 3; }
+.ks-kadr img,
+.ks-kadr canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.ks-canvas { opacity: 0; transition: opacity var(--dur-2) var(--ease); }
+.ks[data-holat="tayyor"] .ks-canvas { opacity: 1; }
+.ks[data-holat="tayyor"] .ks-poster { opacity: 0; }
+.ks-izoh { position: absolute; right: 8px; bottom: 6px; font-size: 0.75rem; color: var(--ink-3); }
+@media (max-width: 899px) {
+  /* Telefon: kadr tepada, matn ixcham — ikkalasi bitta ekranga sig'sin. */
+  .ks-kadr { order: -1; width: min(100%, 52vh); margin-inline: auto; }
+  .ks-h2 { font-size: clamp(34px, 9vw, 48px); }
+  .ks-qadam { margin: 14px 0 16px; gap: 6px; }
+  .ks-qadam li { font-size: 0.9375rem; }
+}
+/* Saqlash rejimi, JS'siz yoki kamaytirilgan harakat: bitta kadr, sahna qisqa. */
+.ks[data-holat="statik"] { height: auto; }
+.ks[data-holat="statik"] .ks-sticky { position: static; min-height: 0; padding: 48px 0; }
+@media (scripting: none) { .ks { height: auto; } .ks-sticky { position: static; min-height: 0; padding: 48px 0; } }
+
+/* #4: «Ishonch» ekranidagi yagona harakat — skroll bilan yorishadigan matn. */
+.ish-scrub { max-width: 36ch; margin: -12px 0 32px; font-size: clamp(1.25rem, 2.4vw, 1.85rem); line-height: 1.35; color: var(--ink); }
