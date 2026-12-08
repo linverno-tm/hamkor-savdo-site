@@ -44,8 +44,6 @@ type Item = {
   branches: string[];
   /** Do'kondagi ikkinchi foto (public/api/tovar-media.json) — sichqoncha borganda / telefonda surib (#6). */
   image2?: string | null;
-  /** Haqiqiy rasm yo'q bo'lsa — turkum namuna rasmi (public/api/turkumlar.json, katalog-crm.php > hs_kc_turkum). */
-  turkum?: { id: string; rasm: string } | null;
 };
 
 type Page = {
@@ -144,13 +142,6 @@ function KatalogCard({ p, vt = true }: { p: Item; vt?: boolean }) {
             {p.image2 ? (
               <img src={p.image2} width={640} height={480} alt="" loading="lazy" decoding="async" className="kt-foto2 block aspect-[4/3] w-full object-cover" />
             ) : null}
-          </span>
-        ) : p.turkum ? (
-          /* CRM'da rasm tasdiqlanguncha — turkum namunasi (3D modeldan render yoki chiziqli ikonka). Haqiqiy surat
-             emasligi yozib qo'yiladi; rasm tasdiqlansa yuqoridagi shoxcha avtomatik ishlaydi. */
-          <span className="kt-turkum" data-turkum={p.turkum.id}>
-            <img src={p.turkum.rasm} width={320} height={320} alt="" loading="lazy" decoding="async" />
-            <span className="kt-namuna">Namuna · surati tez orada</span>
           </span>
         ) : (
           <PhotoPlaceholder className="aspect-[4/3]" caption={LABEL[p.category]} />
